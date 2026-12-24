@@ -1,0 +1,10 @@
+# Example policy for the fictional person in profile.tex.
+private_sections = ["Target Roles"]
+people = ["Arun Pillai"]
+private_link_hosts = ["drive.google.com"]
+
+[public_labels_only]
+"EXP-1" = ["Resume bullets"]
+
+[unproven_columns]
+"Skills" = [2]

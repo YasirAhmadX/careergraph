@@ -1,6 +1,6 @@
 # CareerGraph: plan
 
-Status: revision 2, waiting for approval. Prices and limits were checked on
+Status: revision 3. The privacy gate and profile parser are built. Prices and limits were checked on
 25 December 2026.
 
 ## 1. Goals
@@ -179,9 +179,24 @@ records the model and date. The running application never depends on it.
 
 - Groq does not keep inference data by default, and zero retention can be switched
   on in its settings.
-- Google may use free-tier content to improve its products, and does not on the
-  paid tier. Private text is embedded only with a paid-tier key. A free-tier key
-  may handle public text only.
+- The Gemini key is on the free tier, where Google may use content to improve its
+  products. Gemini therefore gets approved public text only.
+- Private text has no embedding. It is stored locally and found by keyword search.
+  Private results are weaker for questions worded differently from the source, and
+  the test set measures by how much.
+- Visitor questions are embedded by Gemini too. The site says so next to the box.
+
+Every profile item gets a level from `visibility.py`:
+
+| Level | Database | Gemini | Groq | Site |
+|---|---|---|---|---|
+| Public, after approval | Local and live | Yes | Yes | Yes |
+| Private | Local only | No | Only when the owner drafts a resume locally | No |
+| Never (secrets, contact details) | No | No | No | No |
+
+A figure that only an unconfirmed line supports is private everywhere, including in
+bullets that repeat it. The owner approves a generated sheet line by line, and an
+approval stops applying when the text changes.
 - Contact details and files with secrets never reach a model.
 
 ### Estimated spend
@@ -222,7 +237,7 @@ fast static pages, and React is used only where the page is interactive.
 
 | Page | Content |
 |---|---|
-| Home | Short introduction and an "ask about my work" box with cited answers |
+| Home | A chat box first, with starter questions. Answers appear as text plus cards: project, skills, timeline, evidence, contact |
 | Projects | Every main project: role, team, results, and the evidence behind each claim |
 | Skill graph | Skills linked to the projects and files that show them |
 | Match a job | Paste a job description, see which requirements have evidence |
@@ -230,8 +245,11 @@ fast static pages, and React is used only where the page is interactive.
 | About | Experience, education, achievements, contact |
 
 - Drafting a resume is owner-only and runs locally. Visitors can only match a job.
-- Existing templates are used for ideas. Code is copied only from ones with an
-  open licence, and credited.
+- The chat-first idea comes from [toukoum/portfolio](https://github.com/toukoum/portfolio).
+  It has no licence, so its code, text and artwork are not copied. The difference
+  here is that every answer opens the file and line behind it.
+- The normal pages work without the chat, for recruiters in a hurry, search engines
+  and times when the API is down.
 - If the API is down or over its limit, the page shows recorded answers and says so.
 - Works on phones, with a keyboard and with reduced motion.
 
