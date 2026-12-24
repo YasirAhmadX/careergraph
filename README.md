@@ -1,16 +1,51 @@
 # CareerGraph
 
-Answers questions about a person's projects and skills with cited evidence, and
-drafts one-page resumes from a job description. Every claim must trace back to a
-file, line, page or notebook cell. When there is no evidence, it says so.
+A portfolio site that answers questions about a person's projects, skills and
+experience. Every claim has a number. Click it to see the approved fact behind it and
+open its source. When nothing fits, the site says so instead of guessing.
 
-**Status: early.** The privacy gate and the profile parser work. Search, answers and
-the website are not built yet. See [docs/PLAN.md](docs/PLAN.md) for the design.
+**Status:** the site works and answers in the browser, from prepared answers and a
+search of approved facts. Live answers from a language model, the 100-question
+evaluation, the graph and the resume tools are not built yet. See
+[docs/PLAN.md](docs/PLAN.md).
+
+The repository holds sample data for a fictional person. Real career data stays on the
+owner's machine and is never committed.
+
+## How facts reach the site
+
+1. `careergraph.review` splits a LaTeX profile into single facts, drops secrets and
+   contact details, holds back unconfirmed figures, and writes a sheet to approve.
+2. The owner reads the sheet and approves it.
+3. `careergraph.export facts` writes the approved facts. An approval ends when the
+   fact's text changes.
+4. `careergraph.export check` fails if any sentence or figure in the site's copy has no
+   approved fact behind it.
+
+## Run it
+
+Python 3.11 or later, no packages needed (put `src` on `PYTHONPATH`):
 
 ```
-python -m unittest discover -s tests          # with src on PYTHONPATH
+python -m unittest discover -s tests
 python -m careergraph.review sample_data/profile.tex sample_data/visibility.toml review.md
+python -m careergraph.export check sample_data/site/content.json sample_data/site/facts.json
 ```
 
-This repository will ship with sample data for a fictional person. Real career
-data stays on the owner's machine and is never committed.
+The site needs Node 22.18 or later:
+
+```
+cd site
+npm install
+npm test
+npm run build
+npm run preview
+```
+
+Set `SITE_DATA` to a folder with your own `content.json`, `facts.json` and
+`questions.json`. `npm run dev` does not work if a folder in the path has `#` in its
+name; build and preview do.
+
+## Licences
+
+The fonts in `site/public/fonts` use the SIL Open Font License, included beside them.

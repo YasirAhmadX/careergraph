@@ -1,0 +1,30 @@
+[
+ {
+  "ask": "What did you do at Northwind?",
+  "topic": "work"
+ },
+ {
+  "ask": "How can I contact you?",
+  "topic": "contact"
+ },
+ {
+  "ask": "What is TideWatch?",
+  "project": "PRJ-1"
+ },
+ {
+  "ask": "Do you know FastAPI?",
+  "skill": true
+ },
+ {
+  "ask": "Do you know REST APIs?",
+  "skill": false
+ },
+ {
+  "ask": "Do you know COBOL?",
+  "nothing": true
+ },
+ {
+  "ask": "did you work at Google?",
+  "nothing": true
+ }
+]

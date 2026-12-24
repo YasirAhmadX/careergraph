@@ -1,0 +1,45 @@
+---
+import Page from "../../layouts/Page.astro";
+import { content, data } from "../../lib/data";
+import { smallProjects } from "../../lib/work";
+const areas = [...new Set(content.projects.map((p) => p.area))];
+const small = smallProjects(data);
+---
+<Page title="Work" description={`Projects by ${content.person.name}, with results and evidence.`}>
+  <div class="wrap" style="padding-block:clamp(2rem,5vw,4rem) 0"><h1>Work</h1></div>
+  {areas.map((area) => (
+    <section class="block" style="padding-block:2.2rem">
+      <div class="wrap">
+        <h2>{area}</h2>
+        <div class="rows">
+          {content.projects.filter((p) => p.area === area).map((p) => (
+            <a class="row" href={`/work/${p.slug}/`}>
+              <div><h3>{p.name}</h3><span class="meta">{[p.year, p.team].filter(Boolean).join(", ")}</span></div>
+              <p>{p.summary.text}</p>
+              <div class="result">{p.results[0] && <><b>{p.results[0].value}</b><span>{p.results[0].label}</span></>}</div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+  {small.length > 0 && (
+    <section class="block">
+      <div class="wrap split">
+        <div><h2>Smaller builds</h2><p class="soft" style="margin-top:.8rem">Early projects, coursework and experiments.</p></div>
+        <ul class="small">
+          {small.map((p) => (
+            <li id={p.id.toLowerCase()}>
+              <span><b>{p.name}</b> <span class="soft">{p.date}</span><br />{p.text}</span>
+              <span class="links">{p.links.map((l) => <a href={l.url} rel="noopener" aria-label={`${l.label}: ${p.name}`}>{l.label}</a>)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</Page>
+<style>
+  .small li { display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 1.5rem; padding-block: 0.9rem; border-top: 1px solid var(--line); align-items: baseline; }
+  .small b { font-weight: 650; }
+</style>

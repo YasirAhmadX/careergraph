@@ -1,0 +1,34 @@
+.ask { padding-block: clamp(2rem, 6vw, 4.5rem) clamp(2rem, 5vw, 3.5rem); }
+.ask .intro { font-size: 1.2rem; margin-top: 1.4rem; max-width: 46ch; color: var(--soft); }
+.ask h1 { max-width: 15ch; }
+.ask.talking h1 { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -0.025em; max-width: none; }
+.ask .box { display: flex; gap: 0.5rem; background: var(--raised); border: 2px solid var(--ink); border-radius: 1rem; padding: 0.45rem; max-width: 46rem; margin-top: 2rem; }
+.ask .box:focus-within { border-color: var(--violet); box-shadow: 0 0 0 4px var(--tint); }
+.ask .box input { flex: 1; min-width: 0; border: 0; background: none; padding: 0.55rem 0.8rem; font-size: 1.1rem; outline: 0; }
+.starters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.1rem; max-width: 50rem; }
+.starters button { border: 1.5px solid var(--line); background: transparent; border-radius: 0.6rem; padding: 0.45rem 0.85rem; text-align: left; }
+.starters button:hover { border-color: var(--violet); color: var(--violet); }
+.ask .promise { color: var(--soft); font-size: 0.95rem; margin-top: 1.1rem; }
+.turns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.6rem; margin-top: 2rem; }
+.turns:empty { display: none; }
+.turn { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; scroll-margin-top: 6rem; }
+.turn .question { justify-self: end; background: var(--violet); color: var(--on-violet); border-radius: 1rem 1rem 0.2rem 1rem; padding: 0.6rem 1.05rem; max-width: 40rem; font-weight: 560; overflow-wrap: anywhere; }
+.turn .says { display: grid; gap: 0.7rem; font-size: 1.2rem; line-height: 1.5; max-width: 46rem; }
+.turn .says p { animation: rise 0.4s both; animation-delay: calc(var(--i) * 90ms); max-width: none; }
+@keyframes rise { from { opacity: 0; transform: translateY(0.5rem); } }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 0.9rem; }
+.card { background: var(--raised); border: 1px solid var(--line); border-radius: 0.9rem; padding: 1.05rem 1.15rem; display: grid; gap: 0.45rem; align-content: start; text-decoration: none; }
+a.card:hover { border-color: var(--violet); }
+.card .meta { color: var(--soft); font-size: 0.92rem; }
+.card b.big { font: 650 1.1rem/1.2 var(--display); }
+.note { color: var(--soft); font-size: 0.98rem; }
+.contact-form { display: grid; gap: 0.9rem; max-width: 34rem; }
+.contact-form .button { justify-self: start; }
+.contact-form .trap { position: absolute; left: -999px; }
+.contact-form [role="status"]:empty { display: none; }
+.ask .hero { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; gap: 2rem 4rem; align-items: start; }
+.ask.talking .hero { display: block; }
+.ask .proof { margin: 0.6rem 0 0; box-shadow: none; transform: rotate(1.2deg); }
+.ask .proof button { justify-self: start; border: 0; background: none; padding: 0.2rem 0; text-decoration: underline; text-underline-offset: 0.2em; }
+.turn, .turns + form { max-width: 62rem; }
+@media (max-width: 64rem) { .ask .hero { grid-template-columns: minmax(0, 1fr); } .ask .proof { display: none; } }

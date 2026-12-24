@@ -1,0 +1,13 @@
+---
+import SkillMap from "../components/SkillMap";
+import Page from "../layouts/Page.astro";
+import { content, data } from "../lib/data";
+import { buildSkills } from "../lib/skills";
+import { listWork } from "../lib/work";
+---
+<Page title="Skills" description={`Skills of ${content.person.name}, linked to the work that shows them.`}>
+  <div class="wrap" style="padding-block:clamp(2rem,5vw,4rem)">
+    <h1>Skills, and where I used them</h1>
+    <SkillMap client:load skills={buildSkills(data)} work={listWork(data)} />
+  </div>
+</Page>

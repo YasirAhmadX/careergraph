@@ -1,0 +1,6 @@
+---
+import type { Claim } from "../lib/types";
+interface Props { claim: Claim; n?: number }
+const { claim, n = 1 } = Astro.props;
+---
+{claim.text}{claim.facts.length > 0 && <button type="button" class="cite" data-facts={claim.facts.join(",")} aria-label={`Show the evidence: ${claim.text}`}>{n}</button>}

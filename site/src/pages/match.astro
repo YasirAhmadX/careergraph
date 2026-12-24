@@ -1,0 +1,15 @@
+---
+import JobMatch from "../components/JobMatch";
+import Page from "../layouts/Page.astro";
+import { data, facts } from "../lib/data";
+import { buildSkills, findElsewhere } from "../lib/skills";
+import { listWork } from "../lib/work";
+const skills = buildSkills(data);
+---
+<Page title="Match a job" description="Paste a job description to see which requirements have evidence.">
+  <div class="wrap" style="padding-block:clamp(2rem,5vw,4rem)">
+    <h1>Does my work fit your role?</h1>
+    <p style="margin-top:1.2rem;font-size:1.2rem" class="soft">Paste a job description. You'll see which skills I've used and where, and which ones this site can't show.</p>
+    <JobMatch client:load skills={skills} work={listWork(data)} elsewhere={findElsewhere(facts, skills)} />
+  </div>
+</Page>

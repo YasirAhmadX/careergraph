@@ -27,4 +27,4 @@ dist/
 .vscode/
 .idea/
 *.log
-review.md
+/review.md

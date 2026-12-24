@@ -1,0 +1,64 @@
+---
+import Ask from "../components/Ask";
+import ContactForm from "../components/ContactForm";
+import Says from "../components/Says.astro";
+import Page from "../layouts/Page.astro";
+import { content } from "../lib/data";
+const { person, projects, experience, recognition } = content;
+const featured = projects.filter((p) => p.featured);
+---
+<Page>
+  <Ask client:load content={content} />
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Selected work</h2>
+      <div class="rows">
+        {featured.map((p) => (
+          <a class="row" href={`/work/${p.slug}/`}>
+            <div><h3>{p.name}</h3><span class="meta">{p.year}, {p.area}</span></div>
+            <p>{p.summary.text}</p>
+            <div class="result">{p.results[0] && <><b>{p.results[0].value}</b><span>{p.results[0].label}</span></>}</div>
+          </a>
+        ))}
+      </div>
+      <p style="margin-top:1.5rem"><a href="/work/">All projects</a></p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Experience</h2>
+      <ul class="jobs">
+        {experience.map((j) => (
+          <li>
+            <div><h3>{j.org}</h3><p class="soft">{j.title}<br />{j.dates}</p></div>
+            {j.points[0] && <p><Says claim={j.points[0]} /></p>}
+          </li>
+        ))}
+      </ul>
+      <p style="margin-top:1rem"><a href="/experience/">Full experience and education</a></p>
+    </div>
+  </section>
+
+  {recognition.length > 0 && (
+    <section class="block">
+      <div class="wrap split">
+        <h2>Recognition</h2>
+        <ul class="awards">
+          {recognition.map((r) => <li><span class="soft">{r.year}</span><span><b>{r.title}.</b> <Says claim={r} /></span></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="block" id="contact">
+    <div class="wrap split">
+      <div><h2>Get in touch</h2><p class="soft" style="margin-top:.8rem">About a role, a project or anything the site couldn't answer.</p></div>
+      <div>
+        {person.formEndpoint && <ContactForm client:visible endpoint={person.formEndpoint} />}
+        <div class="links" style="margin-top:1.4rem">{person.links.slice(0, 2).map((l) => <a href={l.url} rel="noopener">{l.label}</a>)}</div>
+      </div>
+    </div>
+  </section>
+</Page>

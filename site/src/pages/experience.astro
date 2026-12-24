@@ -1,0 +1,40 @@
+---
+import Says from "../components/Says.astro";
+import Page from "../layouts/Page.astro";
+import { content } from "../lib/data";
+const { experience, education, certifications, activities, recognition } = content;
+const lists = [["Education", education], ["Recognition", recognition], ["Certificates", certifications], ["Activities", activities]] as const;
+---
+<Page title="Experience" description={`Work experience, education and recognition of ${content.person.name}.`}>
+  <section class="wrap" style="padding-block:clamp(2rem,5vw,4rem) 2rem">
+    <h1>Experience</h1>
+    <ul class="jobs" style="margin-top:2.4rem">
+      {experience.map((j) => (
+        <li id={j.id.toLowerCase()} style="scroll-margin-top:5rem">
+          <div>
+            <h2 style="font-size:1.6rem">{j.org}</h2>
+            <p class="soft">{j.title}<br />{j.dates}<br />{j.place}</p>
+          </div>
+          <div class="points">
+            {j.points.map((c, i) => <p><Says claim={c} n={i + 1} /></p>)}
+            <div class="tags">{j.tags.map((t) => <span>{t}</span>)}</div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+  {lists.filter(([, items]) => items.length > 0).map(([title, items]) => (
+    <section class="block" style="padding-block:1.8rem">
+      <div class="wrap split">
+        <h2>{title}</h2>
+        <ul class="awards wide">
+          {items.map((r) => <li><span class="soft">{r.year}</span><span><b>{r.title}.</b> <Says claim={r} /></span></li>)}
+        </ul>
+      </div>
+    </section>
+  ))}
+</Page>
+<style is:global>
+  .awards.wide li { grid-template-columns: 7rem 1fr; }
+  @media (max-width: 34rem) { .awards.wide li { grid-template-columns: 1fr; } }
+</style>

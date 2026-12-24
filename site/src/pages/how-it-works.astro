@@ -1,0 +1,32 @@
+---
+import Page from "../layouts/Page.astro";
+import { facts, firstName } from "../lib/data";
+const live = Boolean(import.meta.env.PUBLIC_API_URL);
+---
+<Page title="How this site answers" description="Where the answers come from and what the site will not do.">
+  <article class="wrap how">
+    <h1>How this site answers</h1>
+    <p class="lead">Every claim here comes from a list of {facts.length} facts that {firstName} approved one by one.</p>
+    <section class="split"><h2>Where facts come from</h2><div>
+      <p>{firstName} keeps one master profile. A program splits it into single facts, removes private details, and holds back any figure that isn't confirmed. {firstName} then approves what's left.</p>
+      <p>If a fact changes, its approval ends and it disappears from the site until it's approved again.</p>
+    </div></section>
+    <section class="split"><h2>How a question is answered</h2><div>
+      <p>Common questions have prepared answers. Others are looked up by project, by skill, or by searching the facts.{live && " Harder questions go to a language model, which may only use those facts."}</p>
+      <p>Each sentence carries a number. Click it to read the fact behind it and open its source.</p>
+    </div></section>
+    <section class="split"><h2>What it won't do</h2><div>
+      <p>It won't guess. If no fact fits, it says so. Teammates are credited but not named, and shared projects state who did what.</p>
+    </div></section>
+    <section class="split"><h2>Your privacy</h2><div>
+      <p>{live ? "Questions without a prepared answer are sent to a language model provider. Please don't include private details." : "Your questions are answered inside your browser and aren't sent anywhere."} A job description you paste always stays in your browser. The contact form sends your message through Formspree.</p>
+    </div></section>
+    <p><a class="button" href="/">Ask a question</a></p>
+  </article>
+</Page>
+<style>
+  .how { padding-block: clamp(2rem, 5vw, 4rem); display: grid; gap: 2.4rem; }
+  .lead { font-size: 1.35rem; line-height: 1.45; max-width: 42ch; }
+  .how h2 { font-size: 1.5rem; }
+  .how section div { display: grid; gap: 0.9rem; }
+</style>

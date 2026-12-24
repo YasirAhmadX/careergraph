@@ -1,0 +1,79 @@
+[
+ {
+  "id": "d3256d894d",
+  "section": "Work Experience",
+  "entry": "EXP-1",
+  "kind": "entry",
+  "status": "unmarked",
+  "text": "Northwind Clinics | Jan 2025 - Jun 2025 | Data Intern | Pune",
+  "links": []
+ },
+ {
+  "id": "3378fe1607",
+  "section": "Work Experience",
+  "entry": "EXP-1",
+  "kind": "bullet",
+  "status": "confirmed",
+  "text": "Built a demand forecast that cut waiting time by 12%.",
+  "links": []
+ },
+ {
+  "id": "e5eb6f15de",
+  "section": "Projects",
+  "entry": "PRJ-1",
+  "kind": "entry",
+  "status": "unmarked",
+  "text": "TideWatch | Mar 2024 | Python, FastAPI | GitHub",
+  "links": [
+   {
+    "label": "GitHub",
+    "url": "https://github.com/example/tidewatch"
+   }
+  ]
+ },
+ {
+  "id": "fc714f15ec",
+  "section": "Projects",
+  "entry": "PRJ-1",
+  "kind": "text",
+  "status": "evidence",
+  "text": "Team of two with a teammate.",
+  "links": []
+ },
+ {
+  "id": "e4d30651e4",
+  "section": "Projects",
+  "entry": "PRJ-1",
+  "kind": "bullet",
+  "status": "evidence",
+  "text": "Predicts tides with an error of 4.1 cm (R^2 0.93).",
+  "links": []
+ },
+ {
+  "id": "d1fef983c4",
+  "section": "Projects",
+  "entry": "PRJ-1",
+  "kind": "stack",
+  "status": "unmarked",
+  "text": "Python, FastAPI, PostgreSQL",
+  "links": []
+ },
+ {
+  "id": "8a887f3b82",
+  "section": "Skills",
+  "entry": "",
+  "kind": "row",
+  "status": "unmarked",
+  "text": "Backend | FastAPI, REST APIs",
+  "links": []
+ },
+ {
+  "id": "f766669d97",
+  "section": "Certifications",
+  "entry": "",
+  "kind": "bullet",
+  "status": "unmarked",
+  "text": "Cloud Basics - Example Academy 2023",
+  "links": []
+ }
+]

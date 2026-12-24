@@ -1,12 +1,14 @@
 # CareerGraph: plan
 
-Status: revision 3. The privacy gate and profile parser are built. Prices and limits were checked on
-25 December 2026.
+Status: revision 4. The product is a public portfolio site that answers visitors'
+questions with evidence. The site's first version is built and answers in the browser.
+Next: live answers from a language model. The owner's private resume tools come last.
+Prices and limits were checked on 25 December 2026.
 
 ## 1. Goals
 
-1. Answer questions about a career with a citation for every claim, and say "no
-   evidence" when there is none.
+1. Give visitors and hiring staff a site where they can see projects and experience,
+   and ask about them. Cite evidence for every claim, and say so when there is none.
 2. Never credit the owner with a teammate's or an upstream author's work.
 3. Show both sides when a source disagrees with the profile.
 4. Draft a tailored resume in which every claim, number and link has evidence.
@@ -237,12 +239,21 @@ fast static pages, and React is used only where the page is interactive.
 
 | Page | Content |
 |---|---|
-| Home | A chat box first, with starter questions. Answers appear as text plus cards: project, skills, timeline, evidence, contact |
-| Projects | Every main project: role, team, results, and the evidence behind each claim |
-| Skill graph | Skills linked to the projects and files that show them |
-| Match a job | Paste a job description, see which requirements have evidence |
-| CareerGraph | How it works, evaluation results and limits |
-| About | Experience, education, achievements, contact |
+| Home | A question box first, with starter questions. Below it: selected work, experience, recognition, contact |
+| Work | Every project: role, team, results, and the evidence behind each claim |
+| Experience | Jobs, education, recognition, certificates, activities |
+| Skills | Each skill linked to the projects and jobs that show it. Skills with no such work are listed apart |
+| Match a job | Paste a job description, see which requirements have evidence. It stays in the browser |
+| How this site answers | Where facts come from, limits and privacy |
+
+Answers come from three places, in this order:
+
+1. Prepared answers to common questions, each checked against the approved facts.
+2. Lookups: a named project, employer or skill, then a strict search of the facts.
+3. Later, a language model limited to the approved facts, for everything else.
+
+The first two run in the visitor's browser, so the site works with no server. A list
+of questions with expected answers runs as a test.
 
 - Drafting a resume is owner-only and runs locally. Visitors can only match a job.
 - The chat-first idea comes from [toukoum/portfolio](https://github.com/toukoum/portfolio).
@@ -250,7 +261,7 @@ fast static pages, and React is used only where the page is interactive.
   here is that every answer opens the file and line behind it.
 - The normal pages work without the chat, for recruiters in a hurry, search engines
   and times when the API is down.
-- If the API is down or over its limit, the page shows recorded answers and says so.
+- If the API is down or over its limit, the browser answers alone, from steps 1 and 2.
 - Works on phones, with a keyboard and with reduced motion.
 
 ## 9. Hosting

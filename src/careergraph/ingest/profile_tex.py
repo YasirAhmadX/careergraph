@@ -89,8 +89,8 @@ def _status(text: str, default: Status) -> Status:
 
 def numbers_in(text: str) -> frozenset[str]:
     """Figures in plain text. Years are left out, since they repeat everywhere."""
-    found = re.findall(r"(?<![\w.])\d[\d,]*(?:\.\d+)?", text)
-    return frozenset(n.strip(",") for n in found if not re.fullmatch(r"(?:19|20)\d\d", n))
+    found = (n.strip(",") for n in re.findall(r"(?<![\w.])\d[\d,]*(?:\.\d+)?", text))
+    return frozenset(n for n in found if not re.fullmatch(r"(?:19|20)\d\d", n))
 
 
 def _numbers_by_tag(text: str, default: Status) -> tuple[frozenset[str], frozenset[str]]:

@@ -1,0 +1,62 @@
+---
+import Says from "../../components/Says.astro";
+import Page from "../../layouts/Page.astro";
+import { content } from "../../lib/data";
+import type { Project } from "../../lib/types";
+
+export function getStaticPaths() {
+  return content.projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+interface Props { project: Project }
+const { project: p } = Astro.props;
+const at = content.projects.indexOf(p);
+const next = content.projects[(at + 1) % content.projects.length];
+---
+<Page title={p.name} description={p.summary.text}>
+  <article class="wrap project">
+    <p class="soft"><a href="/work/">Work</a> / {p.area}</p>
+    <h1>{p.name}</h1>
+    <p class="lead"><Says claim={p.summary} /></p>
+    <div class="links">{p.links.map((l) => <a class="button quiet" href={l.url} rel="noopener">{l.label}</a>)}</div>
+
+    {p.results.length > 0 && (
+      <dl class="results">
+        {p.results.map((r) => (
+          <div>
+            <dt>{r.label}</dt>
+            <dd>{r.value}<button type="button" class="cite" data-facts={r.facts.join(",")} aria-label={`Show the evidence: ${r.value} ${r.label}`}>source</button></dd>
+          </div>
+        ))}
+      </dl>
+    )}
+
+    {p.role && (
+      <section class="split part"><h2>My part</h2><div><p><Says claim={p.role} /></p></div></section>
+    )}
+    {p.points.length > 0 && (
+      <section class="split part">
+        <h2>How it works</h2>
+        <ul class="points">{p.points.map((c, i) => <li><p><Says claim={c} n={i + 1} /></p></li>)}</ul>
+      </section>
+    )}
+    <section class="split part">
+      <h2>Built with</h2>
+      <p>{p.stack.join(", ")}<button type="button" class="cite" data-facts={p.stackFacts.join(",")} aria-label="Show the evidence for the tools">source</button></p>
+    </section>
+    {next && next !== p && <p class="next"><span class="soft">Next project</span><br /><a href={`/work/${next.slug}/`}>{next.name}</a></p>}
+  </article>
+</Page>
+<style>
+  .project { padding-block: clamp(2rem, 5vw, 3.5rem) 4rem; }
+  .project h1 { margin-top: 0.8rem; }
+  .lead { font-size: clamp(1.2rem, 2.2vw, 1.5rem); line-height: 1.45; margin-block: 1.3rem 1.6rem; max-width: 44ch; }
+  .results { display: flex; flex-wrap: wrap; gap: 1.4rem 3.5rem; margin: 2.8rem 0 0; padding-block: 1.6rem; border-block: 1.5px solid var(--ink); }
+  .results div { display: flex; flex-direction: column-reverse; }
+  .results dd { margin: 0; font: 680 clamp(1.8rem, 4vw, 2.8rem)/1.1 var(--display); letter-spacing: -0.03em; }
+  .results dt { color: var(--soft); max-width: 24ch; line-height: 1.35; margin-top: 0.3rem; }
+  .part { padding-top: 2.6rem; }
+  .part h2 { font-size: 1.5rem; }
+  .points { display: grid; gap: 1rem; }
+  .next { margin-top: 4rem; font: 650 1.6rem/1.3 var(--display); }
+  .next .soft { font: 400 1rem var(--body); }
+</style>

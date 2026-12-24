@@ -1,0 +1,35 @@
+.map { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 2rem 3.5rem; align-items: start; margin-top: 2.4rem; }
+.map h2 { font-size: 1.15rem; letter-spacing: -0.01em; }
+.map-skills { display: grid; gap: 1.8rem; }
+.map-skills ul { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; }
+.map-skills button { border: 1.5px solid var(--line); border-radius: 0.55rem; background: var(--raised); padding: 0.32rem 0.7rem; }
+.map-skills button:hover { border-color: var(--violet); }
+.map-skills button.dim { opacity: 0.35; }
+.map-skills button[aria-pressed="true"] { background: var(--violet); border-color: var(--violet); color: var(--on-violet); }
+.map-skills button span { font: 600 0.75rem var(--mono); margin-left: 0.45rem; opacity: 0.75; }
+.map-work { position: sticky; top: 5.5rem; max-height: calc(100dvh - 7rem); overflow: auto; border-left: 1.5px solid var(--ink); padding-left: 1.6rem; display: grid; gap: 0.9rem; }
+.map-work h2 { font-size: 1.5rem; }
+.map-work li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; border-bottom: 1px solid var(--line); }
+.map-work li.dim { opacity: 0.45; }
+.map-work li button { border: 0; background: none; padding: 0.55rem 0; text-align: left; font-weight: 600; }
+.map-work li button[aria-pressed="true"] { color: var(--violet); }
+.map-work li button span { display: block; font-weight: 400; font-size: 0.9rem; color: var(--soft); }
+.map-work .button { justify-self: start; }
+@media (max-width: 56rem) {
+  .map { grid-template-columns: 1fr; }
+  .map-work { position: static; order: -1; max-height: none; border-left: 0; border-top: 1.5px solid var(--ink); padding: 1.2rem 0 0; }
+}
+.listed { margin-top: 3rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+.listed summary { cursor: pointer; font-weight: 600; }
+.listed dl { display: grid; gap: 0.8rem; margin: 1.2rem 0 0; }
+.listed dl div { display: grid; grid-template-columns: minmax(9rem, 3fr) 9fr; gap: 0.1rem 1.5rem; }
+.listed dt { font-weight: 600; }
+.listed dd { margin: 0; color: var(--soft); }
+@media (max-width: 34rem) { .listed dl div { grid-template-columns: 1fr; } }
+.match { display: grid; gap: 1.2rem; margin-top: 2rem; }
+.match textarea { min-height: 13rem; }
+.match .found { display: grid; gap: 2rem; padding-top: 1.4rem; }
+.match .found li { display: grid; grid-template-columns: minmax(9rem, 3fr) 9fr; gap: 0.2rem 1.5rem; padding-block: 0.7rem; border-top: 1px solid var(--line); }
+.match .found h2 { font-size: 1.5rem; margin-bottom: 0.8rem; }
+.match .found b { font-weight: 650; }
+@media (max-width: 34rem) { .match .found li { grid-template-columns: 1fr; } }

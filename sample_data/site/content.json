@@ -1,0 +1,152 @@
+{
+ "person": {
+  "name": "Maya Fernandes",
+  "role": "Data and platforms",
+  "hello": "Ask me anything about my work.",
+  "intro": {
+   "text": "I forecast demand and predict tides.",
+   "facts": [
+    "3378fe1607",
+    "e4d30651e4"
+   ]
+  },
+  "links": [
+   {
+    "label": "GitHub",
+    "url": "https://github.com/example"
+   }
+  ]
+ },
+ "starters": [
+  "What is TideWatch?",
+  "What did you do at Northwind?",
+  "How can I contact you?"
+ ],
+ "experience": [
+  {
+   "id": "EXP-1",
+   "org": "Northwind Clinics",
+   "title": "Data Intern",
+   "dates": "Jan 2025 – Jun 2025",
+   "place": "Pune",
+   "text": "",
+   "facts": [
+    "d3256d894d"
+   ],
+   "points": [
+    {
+     "text": "Built a demand forecast that cut waiting time by 12%.",
+     "facts": [
+      "3378fe1607"
+     ]
+    }
+   ],
+   "tags": [
+    "Python"
+   ]
+  }
+ ],
+ "projects": [
+  {
+   "id": "PRJ-1",
+   "slug": "tidewatch",
+   "name": "TideWatch",
+   "year": "2024",
+   "area": "Data science",
+   "featured": true,
+   "team": "Pair project",
+   "summary": {
+    "text": "Predicts tides to within 4.1 cm.",
+    "facts": [
+     "e4d30651e4"
+    ]
+   },
+   "role": {
+    "text": "Built with one teammate.",
+    "facts": [
+     "fc714f15ec"
+    ]
+   },
+   "points": [],
+   "results": [
+    {
+     "value": "4.1 cm",
+     "label": "average error",
+     "facts": [
+      "e4d30651e4"
+     ]
+    }
+   ],
+   "stack": [
+    "Python",
+    "FastAPI"
+   ],
+   "stackFacts": [
+    "e5eb6f15de"
+   ],
+   "links": [
+    {
+     "label": "Code",
+     "url": "https://github.com/example/tidewatch"
+    }
+   ]
+  }
+ ],
+ "recognition": [],
+ "education": [],
+ "certifications": [
+  {
+   "title": "Cloud Basics",
+   "year": "2023",
+   "text": "Example Academy",
+   "facts": [
+    "f766669d97"
+   ]
+  }
+ ],
+ "activities": [],
+ "answers": [
+  {
+   "id": "work",
+   "ask": [
+    "northwind",
+    "experience",
+    "jobs"
+   ],
+   "text": [
+    {
+     "text": "I built a demand forecast at Northwind Clinics that cut waiting time by 12%.",
+     "facts": [
+      "3378fe1607",
+      "d3256d894d"
+     ]
+    }
+   ],
+   "projects": [],
+   "jobs": [
+    "EXP-1"
+   ],
+   "next": [
+    "What is TideWatch?"
+   ]
+  },
+  {
+   "id": "contact",
+   "ask": [
+    "contact",
+    "hire"
+   ],
+   "text": [
+    {
+     "text": "Find me on GitHub.",
+     "facts": [],
+     "plain": true
+    }
+   ],
+   "projects": [],
+   "jobs": [],
+   "contact": true,
+   "next": []
+  }
+ ]
+}

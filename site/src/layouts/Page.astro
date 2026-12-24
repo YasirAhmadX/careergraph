@@ -1,0 +1,66 @@
+---
+import "../styles/global.css";
+import { content } from "../lib/data";
+
+interface Props { title?: string; description?: string }
+const { person } = content;
+const { title, description = person.intro.text } = Astro.props;
+const full = title ? `${title} | ${person.name}` : `${person.name} | ${person.role}`;
+const pages = [["/work/", "Work"], ["/experience/", "Experience"], ["/skills/", "Skills"], ["/match/", "Match a job"]] as const;
+const here = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="canonical" href={new URL(here, Astro.site)} />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234b28a4'/><path d='M9 9h14v9h-7l-5 5v-5H9z' fill='white'/></svg>" />
+    <script is:inline>
+      const saved = localStorage.getItem("theme");
+      if (saved) document.documentElement.dataset.theme = saved;
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="name" href="/">{person.name}</a>
+        <nav aria-label="Main">
+          {pages.map(([url, label]) => <a href={url} aria-current={here.startsWith(url) ? "page" : undefined}>{label}</a>)}
+        </nav>
+        <button type="button" class="theme" aria-label="Switch between light and dark">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"></path></svg>
+        </button>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="links">{person.links.map((l) => <a href={l.url} rel="me noopener">{l.label}</a>)}</div>
+        <a href="/how-it-works/">How this site answers</a>
+      </div>
+    </footer>
+    <dialog class="slip" aria-labelledby="slip-title">
+      <div class="paper slip-paper">
+        <header><h2 id="slip-title">Evidence</h2><button type="button" data-close>Close</button></header>
+        <ul></ul>
+      </div>
+    </dialog>
+    <script>
+      import "../scripts/evidence";
+      document.querySelector(".theme")?.addEventListener("click", () => {
+        const root = document.documentElement;
+        const dark = root.dataset["theme"] ? root.dataset["theme"] === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset["theme"] = dark ? "light" : "dark";
+        localStorage.setItem("theme", root.dataset["theme"]);
+      });
+    </script>
+  </body>
+</html>

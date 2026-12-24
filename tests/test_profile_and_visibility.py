@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from careergraph.ingest.profile_tex import Kind, Status, parse_profile, to_plain
+from careergraph.ingest.profile_tex import Kind, Status, numbers_in, parse_profile, to_plain
 from careergraph.review import approved_ids, item_id, render
 from careergraph.visibility import Level, Policy, decide_all
 
@@ -42,6 +42,9 @@ class ProfileTests(unittest.TestCase):
     def test_unbalanced_braces_are_an_error(self) -> None:
         with self.assertRaises(ValueError):
             parse_profile("\\begin{document}\n\\section{S}\n\\item \\textbf{open\n\\end{document}")
+
+    def test_years_are_not_figures(self) -> None:
+        self.assertEqual(numbers_in("In 2024, 1,422 images; 83.0% by 2025."), {"1,422", "83.0"})
 
     def test_escapes(self) -> None:
         self.assertEqual(to_plain(r"A \& B, 5\% of \texttt{x\_y}"), "A & B, 5% of x_y")
