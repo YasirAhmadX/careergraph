@@ -1,6 +1,7 @@
 # CareerGraph: plan
 
-Status: proposed, waiting for approval. Prices were checked on 24 December 2026.
+Status: revision 2, waiting for approval. Prices and limits were checked on
+25 December 2026.
 
 ## 1. Goals
 
@@ -15,10 +16,10 @@ Status: proposed, waiting for approval. Prices were checked on 24 December 2026.
 
 | Constraint | Effect on the design |
 |---|---|
-| Dual-core laptop, 8 GB RAM, no GPU | Small ONNX models on the CPU, no PyTorch, one heavy job at a time |
+| Dual-core laptop, 8 GB RAM, no GPU | Language models and embeddings run through APIs. No PyTorch, one heavy job at a time |
 | No Docker on the development machine | Postgres runs from a portable install; Docker Compose is tested in CI |
-| Real data is private | It lives outside the repository. The repository has a fictional person only |
-| The portfolio site is static (GitHub Pages) | It can show recorded results, but cannot run the API |
+| Real data is private | It lives outside the repository, which has a fictional person only. The live site gets a reviewed public subset |
+| GitHub Pages serves static files only | The site stays there. The API runs on a separate free host |
 
 ## 3. Architecture
 
@@ -41,9 +42,8 @@ flowchart LR
     R --> L[LangGraph resume flow]
     K --> L
     L --> API
-    API --> W[Web app]
+    API --> W[Portfolio site]
     API --> M[MCP server]
-    API -. reviewed export .-> PS[Static portfolio page]
 ```
 
 ### Ingestion
@@ -66,7 +66,8 @@ flowchart LR
 
 1. Keyword search (Postgres full text) and vector search run side by side, and
    reciprocal rank fusion merges them.
-2. A small cross-encoder reranks the top 30 and keeps about 8.
+2. A small cross-encoder reranks the top 30 and keeps about 8. It runs inside the
+   API as a small ONNX file, because a hosted reranker would use up another quota.
 3. The model returns claims, each with chunk IDs and an exact quote.
 4. Code, not a model, checks that every quote is in the cited chunk. Claims that
    fail are dropped. If none survive, the answer is "no evidence found".
@@ -128,7 +129,7 @@ careergraph/
     providers/   LLM and embedding interfaces and adapters
     api/         FastAPI
     mcp/         MCP server
-  web/           React and TypeScript
+  site/          Astro and React: the portfolio and the CareerGraph pages
   evals/         runner, metrics, sample question set
   sample_data/   fictional person: profile, small repos, job description
   tests/         unit and integration
@@ -142,52 +143,59 @@ also blocks secrets and a private word list.
 ## 6. Models
 
 Two interfaces, `LLMProvider` and `EmbeddingProvider`, chosen in configuration.
+API keys stay on the server and never reach the browser.
 
-### Language model
+### Running application
 
-Cost per question assumes 6,000 input and 1,000 output tokens, without caching.
+Cost per question assumes 6,000 input and 1,000 output tokens.
 
-| Model | Input / output per 1M tokens | Per question | Notes |
+| Role | Model | Price per 1M tokens | Per question |
 |---|---|---|---|
-| Claude Haiku 5.5 | $0.10 / $0.50 | $0.001 | Bulk extraction. Candidate for answers |
-| Gemini 3.5 Flash-Lite | $0.30 / $2.50 | $0.004 | Second provider, proves the swap works |
-| Claude Sonnet 5.6 | $2 / $10 | $0.022 | **Proposed for answers and resume writing** |
-| Claude Opus 5.6 | $4 / $20 | $0.044 | **Proposed as evaluation judge**, half price in batches |
-| Local 4-bit model, up to about 4B | Free | $0 | Private, but slow on this CPU and weaker. Offline option only |
+| Answers, first choice | Groq `openai/gpt-oss-120b` | $0.33 in, $0.71 out | $0.003 |
+| Answers, fallback | Gemini `gemini-3.5-flash-lite` | $0.30 in, $2.50 out | $0.004 |
+| Embeddings | Gemini `gemini-embedding-2`, 1,536 dimensions | $0.20 in | Close to zero |
 
-The judge differs from the model that answers, to reduce self-marking. Haiku is
-compared with Sonnet on the development questions and replaces it if the scores
-are close.
+- Groq has no embedding model in its list, so embeddings need the Gemini key.
+- 1,536 dimensions fits pgvector's standard index (limit 2,000). 768 is compared
+  on the test set, since it halves storage.
+- Changing the embedding model means embedding everything again, so the model name
+  is stored with every vector and mixed searches are refused.
 
-### Embeddings
+### Free limits
 
-| Model | Cost per 1M tokens | Notes |
-|---|---|---|
-| **bge-small-en-v1.5 on ONNX (proposed)** | Free | 384 dimensions, MIT licence, runs on the CPU, text never leaves the machine |
-| Gemini Embedding 2 | $0.20 | Hosted alternative. Sends the whole corpus to Google |
+Groq's free plan allows 10 requests a minute, 100 a day, 8,000 tokens a minute
+and 200,000 tokens a day for this model. At 7,000 tokens a question that is about
+one question a minute and **28 a day**. The response, in order: shorter context,
+cached answers to common questions, the Gemini fallback, then recorded answers.
+Groq's paid plan removes the problem for about $3 per 1,000 questions.
+
+### Building and evaluation
+
+Graph extraction, sample data, test questions and answer judging are done with
+Claude in the development session, not through a paid API. Every generated file
+records the model and date. The running application never depends on it.
 
 ### Privacy
 
-- Embedding and reranking are local. A hosted model sees only the question and
-  the passages retrieved for it, plus chunks sent for graph extraction.
-- Google's free tier may use content to improve its products and its paid tier
-  does not, so real data must not go through a free-tier key.
-- Personal contact details and files with secrets never reach a model.
+- Groq does not keep inference data by default, and zero retention can be switched
+  on in its settings.
+- Google may use free-tier content to improve its products, and does not on the
+  paid tier. Private text is embedded only with a paid-tier key. A free-tier key
+  may handle public text only.
+- Contact details and files with secrets never reach a model.
 
 ### Estimated spend
 
 | Item | Estimate |
 |---|---|
-| Graph extraction, Haiku, about 4,000 chunks | $1 |
-| 8 development runs of 70 questions (6 on Haiku, 2 on Sonnet), with a batched Opus judge | $13 |
-| 2 held-out runs of 30 questions | $2 |
-| About 200 manual questions, Sonnet | $4 |
-| About 15 resume runs, Sonnet | $4 |
-| **Total** | **about $24** |
+| Embeddings, about 1.6M tokens, embedded three times | $1.00 |
+| 8 development runs of 70 questions on Groq | $1.50 |
+| 2 comparison runs on Gemini | $0.60 |
+| Held-out runs, manual questions, 15 resume runs | $1.15 |
+| **Total to build** | **under $5** |
 
-These are estimates, not measurements. The chunk count is a guess until
-ingestion runs. A hard limit in the provider layer stops calls when the budget
-is reached, based on logged token use.
+These are estimates, not measurements. The provider layer logs token use and stops
+at a hard limit.
 
 ## 7. Evaluation
 
@@ -196,28 +204,67 @@ is reached, based on logged token use.
   held-out set is scored once per phase and never used for tuning.
 - Metrics: answer accuracy, citation accuracy, unsupported claims, correct
   refusals, recall@k, latency (p50 and p95) and cost.
+- Code checks citations, numbers and refusals. Claude judges answer accuracy
+  against a written rubric without seeing which system produced the answer.
+- Claude writes the questions and also judges, which could hide shared mistakes.
+  The owner reviews every expected answer, then marks 20 judged answers by hand.
+  The agreement rate is published with the results.
 - Baseline and graph retrieval run on the same questions, with confidence
   intervals. Thirty questions can only show large differences, so small gains
   will be reported as inconclusive.
-- CI scores the fictional data set with recorded model replies, so it needs no
-  key and costs nothing. Retrieval is scored live.
+- CI scores the fictional data set with recorded model replies and recorded
+  embeddings, so it needs no key and costs nothing.
 
 ## 8. Portfolio site
 
-The site is a static page, so it gets a CareerGraph project page with recorded
-answers on the fictional person, a graph view, the results table and links. The
-other projects are listed from one reviewed data file that holds only approved,
-public claims. A live demo needs hosting and is planned in phase 7, not deployed.
+A new site, built from scratch to replace the current Jekyll theme. Astro renders
+fast static pages, and React is used only where the page is interactive.
 
-## 9. Risks
+| Page | Content |
+|---|---|
+| Home | Short introduction and an "ask about my work" box with cited answers |
+| Projects | Every main project: role, team, results, and the evidence behind each claim |
+| Skill graph | Skills linked to the projects and files that show them |
+| Match a job | Paste a job description, see which requirements have evidence |
+| CareerGraph | How it works, evaluation results and limits |
+| About | Experience, education, achievements, contact |
+
+- Drafting a resume is owner-only and runs locally. Visitors can only match a job.
+- Existing templates are used for ideas. Code is copied only from ones with an
+  open licence, and credited.
+- If the API is down or over its limit, the page shows recorded answers and says so.
+- Works on phones, with a keyboard and with reduced motion.
+
+## 9. Hosting
+
+| Part | Host | Cost |
+|---|---|---|
+| Site | GitHub Pages, same address as today | Free |
+| API (FastAPI) | Vercel Hobby, personal use only | Free: 1M calls, 4 CPU-hours, 300 s per call |
+| Database | Neon Postgres with pgvector | Free: 1 GB, 100 compute hours a month, sleeps after 5 minutes idle |
+| Models | Groq and Gemini | Free limits, or about $3 per 1,000 questions |
+
+AWS is not needed. The first question after a quiet period will be slower while
+the database wakes.
+
+Protection for a public endpoint: requests accepted only from the site, limits per
+visitor and per day, a length limit on input, a spending cap, and a switch that
+turns live answers off.
+
+The live database holds a reviewed public subset: public repositories and claims
+the owner approved. The full profile, drafts and private documents stay local.
+
+## 10. Risks
 
 | Risk | Response |
 |---|---|
-| Private data reaches the public repository | Separate folder, ignore rules, pre-commit scan, review before any push |
+| Private data reaches the public repository or site | Separate folder, ignore rules, pre-commit scan, and an export that includes only approved items |
+| Unpublished papers or employer documents leak | Excluded from the public subset by default |
 | Teammates' work credited to the owner | Per-file authorship, checked in tests and by "who built this" questions |
 | Per-file authorship is coarse on shared files | Marked `shared`, and the answer says so |
-| Instructions hidden in READMEs or job descriptions | Text passed as data, no tools during answering, injection tests |
-| The laptop runs out of memory or disk | No PyTorch, small batches, data and tools on the drive with space |
+| Instructions hidden in READMEs, job descriptions or visitor questions | Text passed as data, no tools during answering, injection tests |
+| Visitors use up the quota or run up a bill | Limits, caching, fallback and a spending cap |
+| A provider changes a model or its limits | Two providers behind one interface, with settings in one file |
+| The laptop runs out of memory or disk | API models, small batches, data and tools on the drive with space |
 | Docker setup cannot be run locally | Tested in CI once pushing is approved. Until then, reported as untested |
 | The graph adds cost without better answers | Compared on the same questions and reported either way |
-| The question set is written by the system's builder | The owner reviews every answer before scoring |
