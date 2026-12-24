@@ -1,0 +1,29 @@
+# Private data lives outside this repository. These rules are a second barrier.
+.env
+.env.*
+!.env.example
+/data/
+/private/
+*.private.*
+PROFILE.*
+*.pdf
+!sample_data/**/*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Web
+node_modules/
+dist/
+
+# Local tools
+.vscode/
+.idea/
+*.log
