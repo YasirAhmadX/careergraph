@@ -40,6 +40,9 @@ class SecretTests(unittest.TestCase):
             with self.subTest(line):
                 self.assertEqual(find_secrets(line), [])
 
+    def test_new_style_google_keys_are_found(self) -> None:
+        self.assertEqual([f.rule for f in find_secrets("key AQ." + "Ab1_" * 12)], ["google-auth-key"])
+
     def test_a_finding_never_contains_the_value(self) -> None:
         for value in FAKE.values():
             self.assertNotIn(value, repr(find_secrets(value)))

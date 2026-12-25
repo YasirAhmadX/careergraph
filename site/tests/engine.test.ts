@@ -101,3 +101,13 @@ test("lists read naturally", () => {
   assert.equal(listOf(["a"]), "a");
   assert.equal(listOf(["a", "b", "c"]), "a, b and c");
 });
+
+test("only questions the quick answer does not cover go to the language model", () => {
+  const settled = (q: string) => engine.settles(q, engine.answer(q));
+  for (const q of ["What did you do at Northwind?", "Tell me about TideWatch", "Do you know FastAPI?", "How accurate is TideWatch?"]) {
+    assert.ok(settled(q), q);
+  }
+  for (const q of ["Did the Northwind forecast ever fail?", "How does TideWatch handle storms?", "Do you know COBOL?"]) {
+    assert.ok(!settled(q), q);
+  }
+});

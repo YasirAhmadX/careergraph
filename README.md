@@ -5,8 +5,8 @@ experience, and it answers with text and cards. Every claim has a number. Click 
 see the approved fact behind it and open its source. When nothing fits, the site says so
 instead of guessing.
 
-**Status:** the site works and answers in the browser, from prepared answers and a
-search of approved facts. Live answers from a language model, the 100-question
+**Status:** the site works, with quick answers in the browser and live answers from a
+language model for other questions. Reading code repositories, the 100-question
 evaluation, the graph and the resume tools are not built yet. See
 [docs/PLAN.md](docs/PLAN.md).
 
@@ -49,6 +49,37 @@ Set `SITE_DATA` to a folder with your own `content.json`, `facts.json` and
 into the site; name them in `person.avatar` and `person.resume`. Without an avatar, a small
 robot appears. `npm run dev` does not work if a folder in the path has `#` in its
 name; build and preview do.
+
+## Live answers
+
+Without this part the site still answers, from prepared answers and lookups. With it,
+questions that those do not fully cover go to `POST /ask`:
+
+1. Postgres finds the closest facts, by word and by meaning, and merges the two lists.
+2. Gemini gets those facts and the question, and replies with claims. Each claim quotes
+   its facts.
+3. Code checks each claim. The quote must be in the fact, and so must every number and
+   name in the claim. A claim that fails is dropped. If none are left, the site says it
+   has no answer.
+
+The checks catch invented numbers, names and quotes. They cannot catch every wrong
+wording, so each answer is marked as written by AI and links to its facts.
+
+It needs Postgres with [pgvector](https://github.com/pgvector/pgvector) and a Gemini API
+key. Copy `.env.example`, fill it in, load it into the environment, then:
+
+```
+pip install ".[api]"
+python -m careergraph.store sample_data/site/content.json sample_data/site/facts.json
+uvicorn --factory careergraph.api:from_environment
+```
+
+Build the site with `PUBLIC_API_URL` set to the service's address. Set
+`TEST_DATABASE_URL` to a database that may be wiped to run the service's tests. They use
+a stand-in model, so they need no key.
+
+On Gemini's free tier Google may use what it receives, so only approved public facts are
+loaded, and visitors' email addresses and phone numbers are removed first.
 
 ## Licences
 

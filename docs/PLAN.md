@@ -1,8 +1,9 @@
 # CareerGraph: plan
 
 Status: revision 4. The product is a public portfolio site that answers visitors'
-questions with evidence. The site's first version is built and answers in the browser.
-Next: live answers from a language model. The owner's private resume tools come last.
+questions with evidence. The site is built, with quick answers in the browser and live
+answers from Gemini over the approved facts. Next: public repositories as sources, then
+the 100-question evaluation. The owner's private resume tools come last.
 Prices and limits were checked on 25 December 2026.
 
 ## 1. Goals
@@ -77,6 +78,11 @@ flowchart LR
 
 Citation checks do not use one provider's citation feature, so every model is
 held to the same rule.
+
+Built so far: steps 1, 3 and 4 over the approved facts, without the reranker. A few
+hundred short facts do not need one, so it waits for the repositories, where its effect
+can be measured. Code also checks that every number and name in a claim is in its facts.
+The first model is `gemini-3.5-flash-lite`, because no Groq key is set up yet.
 
 ### Resume flow (LangGraph)
 
@@ -251,7 +257,7 @@ Answers come from three places, in this order:
 
 1. Prepared answers to common questions, each checked against the approved facts.
 2. Lookups: a named project, employer or skill, then a strict search of the facts.
-3. Later, a language model limited to the approved facts, for everything else.
+3. A language model limited to the approved facts, for everything else.
 
 The first two run in the visitor's browser, so the site works with no server. A list
 of questions with expected answers runs as a test.

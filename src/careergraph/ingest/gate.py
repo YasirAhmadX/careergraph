@@ -12,6 +12,7 @@ from dataclasses import dataclass
 _SECRET_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("private-key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     ("google-api-key", re.compile(r"\bAIza[0-9A-Za-z_\-]{35}")),
+    ("google-auth-key", re.compile(r"\bAQ\.[0-9A-Za-z_\-]{35,}")),
     ("groq-key", re.compile(r"\bgsk_[0-9A-Za-z]{20,}")),
     ("openai-style-key", re.compile(r"\bsk-[0-9A-Za-z_\-]{20,}")),
     ("github-token", re.compile(r"\b(?:gh[pousr]_[0-9A-Za-z]{30,}|github_pat_\w{20,})")),

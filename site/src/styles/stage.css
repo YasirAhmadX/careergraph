@@ -66,7 +66,7 @@ a.open:hover { text-decoration: underline; }
 .chat .face { width: 9rem; margin: 0 auto 0.6rem; transition: width 0.3s; }
 .chat .face.small { width: 6rem; }
 .chat h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); text-align: center; }
-.chat h1.question { align-self: flex-end; max-width: 34rem; font: 500 1.05rem/1.45 var(--body); letter-spacing: 0; text-align: left; background: var(--accent); color: var(--on-accent); border-radius: 1.4rem 1.4rem 0.35rem 1.4rem; padding: 0.65rem 1.15rem; overflow-wrap: anywhere; }
+.chat h1.question { align-self: flex-end; text-wrap: wrap; max-width: 34rem; font: 500 1.05rem/1.45 var(--body); letter-spacing: 0; text-align: left; background: var(--accent); color: var(--on-accent); border-radius: 1.4rem 1.4rem 0.35rem 1.4rem; padding: 0.65rem 1.15rem; overflow-wrap: anywhere; }
 .reply { flex: 1; display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; padding-block: 1.3rem 2rem; }
 .says { display: grid; gap: 0.7rem; font-size: 1.12rem; line-height: 1.55; }
 .says p { animation: from-below 0.45s both cubic-bezier(0.2, 0.8, 0.3, 1); animation-delay: calc(var(--i, 0) * 110ms); max-width: none; }
@@ -108,6 +108,8 @@ a.open:hover { text-decoration: underline; }
 .dock { position: sticky; bottom: 0; display: grid; gap: 0.7rem; grid-template-columns: minmax(0, 1fr); justify-items: center; margin-inline: calc(var(--gutter) * -1); padding: 1.4rem var(--gutter) 1.1rem; background: linear-gradient(transparent, var(--paper) 1.4rem); }
 .dock nav { display: flex; gap: 0.45rem; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .dock .tile { padding: 0.5rem 0.95rem; border-radius: 0.85rem; flex: none; }
+.source, .notice { color: var(--soft); font-size: 0.88rem; max-width: none; }
+.notice { text-align: center; margin-top: -0.2rem; }
 .dock .ask { max-width: none; background: var(--panel); }
 
 .suggestions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 1.6rem 2rem; }

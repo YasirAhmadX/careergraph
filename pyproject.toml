@@ -5,6 +5,9 @@ description = "Answers questions about a career with cited evidence"
 requires-python = ">=3.11"
 dependencies = []
 
+[project.optional-dependencies]
+api = ["fastapi>=0.115", "httpx>=0.28", "psycopg[binary]>=3.2", "uvicorn>=0.34"]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

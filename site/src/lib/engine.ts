@@ -63,6 +63,11 @@ function search(facts: Fact[], question: string, skip: string[], limit: number):
   return ranked.filter((r) => r.score >= best * 0.6).slice(0, limit).map((r) => r.fact);
 }
 
+/** Words people use to ask about a project or a skill, beyond its name. */
+const ORDINARY = words("stack tech technology technologies tool build built use make made project result accurate accuracy " +
+  "good perform performance score metric familiar know experience skill describe explain detail");
+const REQUESTS = words("see send download build built make made project");
+
 const empty = { projects: [], jobs: [], next: [] };
 
 function describeProject(p: Project): Answer {
@@ -99,12 +104,21 @@ export class Engine {
   private readonly data: SiteData;
   private readonly names: Map<string, string>;
   private readonly small: SmallProject[];
+  private readonly suggested: Set<string>;
 
   constructor(data: SiteData) {
     this.data = data;
     this.skills = buildSkills(data);
     this.names = new Map(listWork(data).map((w) => [w.id, w.name]));
     this.small = smallProjects(data);
+    const { starters, quick, groups, answers } = data.content;
+    this.suggested = new Set([
+      ...starters, ...quick.map((q) => q.ask), ...groups.flatMap((g) => g.questions), ...answers.flatMap((a) => a.next),
+    ]);
+  }
+
+  get starters(): string[] {
+    return this.data.content.starters.slice(0, 2);
   }
 
   /** How a fact reads when it is quoted in an answer. */
@@ -130,6 +144,30 @@ export class Engine {
       contact: places.length === 0,
       next: ["What are you strongest at?"],
     };
+  }
+
+  /**
+   * True when a quick answer covers the whole question. If words are left over, as in
+   * "did that forecast ever fail?", the question is worth sending to the language model.
+   */
+  settles(question: string, answer: Answer): boolean {
+    if (this.suggested.has(question)) return true;
+    let covered: string[];
+    if (answer.kind === "written") {
+      const asked = words(question);
+      const { answers, experience } = this.data.content;
+      const topic = answers.find((a) => a.id === answer.topic);
+      covered = topic
+        ? topic.ask.filter((p) => phraseScore(asked, p) > 0).flatMap(words)
+        : experience.filter((j) => answer.jobs.includes(j.id)).flatMap((j) => words(j.org));
+      covered.push(...REQUESTS);
+    } else if (answer.kind === "project" && answer.projects.length === 1) {
+      const project = this.data.content.projects.find((p) => p.id === answer.projects[0]);
+      covered = [...words(`${project?.name} ${project?.slug.replaceAll("-", " ")}`), ...ORDINARY];
+    } else if (answer.kind === "skill") {
+      covered = [...this.skills.filter((s) => mentions(question, s.name)).slice(0, 1).flatMap((s) => words(s.name)), ...ORDINARY];
+    } else return false;
+    return contentWords(question, covered).length === 0;
   }
 
   answer(question: string): Answer {

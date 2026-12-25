@@ -10,13 +10,13 @@ import ProjectCards from "./ProjectCards";
 const API = import.meta.env.PUBLIC_API_URL;
 
 /** Ask the server. Any problem means the browser answers instead. */
-async function askServer(question: string): Promise<Answer | undefined> {
+async function askServer(question: string, earlier: string): Promise<Answer | undefined> {
   if (!API) return undefined;
   try {
     const reply = await fetch(`${API}/ask`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, earlier }),
       signal: AbortSignal.timeout(15_000),
     });
     return reply.ok ? ((await reply.json()) as Answer) : undefined;
@@ -120,6 +120,7 @@ function Reply({ answer, content, engine }: { answer: Answer; content: Content; 
           </p>
         ))}
       </div>
+      {answer.kind === "live" && <p className="source">Written by AI from my approved facts. Click a number to check it.</p>}
       {answer.me && <Profile content={content} />}
       {projects.length > 0 && <ProjectCards projects={projects} />}
       {jobs.length > 0 && <Jobs jobs={jobs} />}
@@ -163,6 +164,8 @@ function Suggestions({ groups }: { groups: Content["groups"] }) {
 export default function Chat({ quick, groups, avatar }: { quick: Quick[]; groups: Content["groups"]; avatar: string | undefined }) {
   const [data, setData] = useState<SiteData>();
   const [question, setQuestion] = useState("");
+  const latest = useRef("");
+  const earlier = useRef("");
   const [answer, setAnswer] = useState<Answer>();
   const [talking, setTalking] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -173,7 +176,10 @@ export default function Chat({ quick, groups, avatar }: { quick: Quick[]; groups
   useEffect(() => {
     fetch("/data.json").then((r) => r.json()).then(setData).catch(() => setFailed(true));
     const read = () => {
-      setQuestion(asked());
+      const next = asked();
+      if (next !== latest.current) earlier.current = latest.current;
+      latest.current = next;
+      setQuestion(next);
       setAnswer(undefined);
       more.current?.close();
       scrollTo({ top: 0, behavior: "instant" });
@@ -195,9 +201,14 @@ export default function Chat({ quick, groups, avatar }: { quick: Quick[]; groups
       const length = a.text.reduce((sum, c) => sum + c.text.length, 60);
       quiet = window.setTimeout(() => setTalking(false), Math.min(4000, length * 14));
     };
-    // Prepared answers are already checked, so they never use the server.
-    if (API && local.kind !== "written") void askServer(question).then((a) => show(a ?? local));
-    else show(local);
+    // The language model is only for questions that the quick answer does not cover.
+    if (!API || engine.settles(question, local)) show(local);
+    else {
+      void askServer(question, earlier.current).then((live) => {
+        const useful = live && (live.kind !== "none" || local.kind === "search");
+        show(useful ? { ...live, next: live.next.length > 0 ? live.next : engine.starters } : local);
+      });
+    }
     return () => {
       current = false;
       clearTimeout(quiet);
@@ -235,6 +246,7 @@ export default function Chat({ quick, groups, avatar }: { quick: Quick[]; groups
           <input id="question" value={text} onChange={(e) => setText(e.target.value)} maxLength={300} autoComplete="off" placeholder="Ask me anything…" />
           <button disabled={!text.trim()} aria-label="Ask"><ArrowUp size={20} /></button>
         </form>
+        {API && <p className="notice">Some questions go to Google's Gemini. Please don't include private details.</p>}
       </div>
       <dialog className="more" ref={more} onClick={(e) => e.target === more.current && more.current.close()} aria-labelledby="more-title">
         <div>
