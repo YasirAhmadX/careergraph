@@ -96,7 +96,7 @@ Keep it outside this repository and set `SITE_DATA` to its folder.
 
 Files in the folder's `public/` are copied into the site, such as an avatar or a resume.
 An SVG avatar moves if its parts have the classes `head`, `eyes`, `lids`, `smile` and `mouth`,
-and the drawing itself has the class `portrait`.
+and the drawing itself has the class `portrait`. Add `cutout` to show it without a round frame.
 `npm run dev` does not work if a folder in the path has `#` in its name. Build and
 preview do.
 
