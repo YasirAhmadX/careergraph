@@ -64,6 +64,7 @@
    "aliases": [],
    "entry": "PRJ-1",
    "when": "2024",
+   "rank": 1,
    "team": "Pair project",
    "community": "community:0"
   },
@@ -424,7 +425,30 @@
     "project:tidewatch",
     "slides:deck-tidewatch"
    ]
+  },
+  {
+   "id": "overview:work",
+   "source": "profile",
+   "kind": "fact",
+   "title": "Overview: work",
+   "text": "I built a demand forecast at Northwind Clinics that cut waiting time by 12%.",
+   "url": "",
+   "entry": "",
+   "author": "owner",
+   "place": "Overview",
+   "other_names": "northwind, experience, jobs",
+   "cards": {
+    "jobs": [
+     "EXP-1"
+    ]
+   },
+   "about": [
+    "job:northwind-clinics-exp-1",
+    "organization:northwind-clinics",
+    "person:maya-fernandes",
+    "skill:python"
+   ]
   }
  ],
- "version": "5d818b0ac82e"
+ "version": "fc15ac4c1fbf"
 }

@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import re
 import logging
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -60,9 +61,33 @@ def _fused(*rankings: list[tuple[str, float]]) -> dict[str, float]:
     return score
 
 
+_FILLER = set("a an and any are at can could did do does for from give had has have how i in is it me my of on or please show some tell that the there to was were what when where which who with would you your".split())
+
+
+def _words(text: str) -> list[str]:
+    return [w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w for w in re.findall(r"[a-z0-9+#]+", text.lower())]
+
+
+def covers(question: str, phrases: list[str]) -> float:
+    """How much of the question the phrases explain, from 0 to 1. "What did the agent at Northwind check?" is
+    about more than Northwind, so a general answer about Northwind does not fit it."""
+    asked = _words(question)
+    topic = {w for w in asked if w not in _FILLER}
+    if not topic:
+        return float(any(f" {' '.join(_words(p))} " in f" {' '.join(asked)} " for p in phrases))
+    known = [{w for w in _words(p) if w not in _FILLER} for p in phrases]
+    return len(set().union(*(k for k in known if k <= topic)) & topic) / len(topic)
+
+
 class GraphSearch:
     def __init__(self, store: GraphStore, embedder: Embedder) -> None:
         self.store, self.embedder = store, embedder
+
+    def overview(self, *questions: str) -> Proof | None:
+        """The owner's own short answer, when the question is a common one, in any of these wordings."""
+        fits = [(max(covers(q, phrases) for q in questions), proof) for phrases, proof in self.store.overviews()]
+        best, proof = max(fits, key=lambda x: x[0], default=(0.0, None))
+        return proof if best >= 0.6 else None
 
     def vector(self, question: str) -> list[float] | None:
         """The question's meaning, or nothing when the service is busy. Words and links still work then."""

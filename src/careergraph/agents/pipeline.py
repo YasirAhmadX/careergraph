@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import inspect
+import json
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -73,7 +74,7 @@ class Pipeline:
         person = researcher.person_proof(name, meta["about"], meta["links"])
         agent = researcher.Researcher(self.graph_llm, self.store, self.search, name, person, meta["teams"])
         draft = researcher.Draft()
-        for step in agent.run(ruling.question, found, ruling.language):
+        for step in agent.run(ruling.question, found, self.search.overview(ruling.question, *([] if earlier else [question]))):
             if isinstance(step, researcher.Draft):
                 draft = step
             else:
@@ -108,14 +109,18 @@ class Pipeline:
         if draft.not_covered:
             lines.append({"text": f"I don't have anything here about “{draft.not_covered}”.", "facts": [], "plain": True})
         entries = list(dict.fromkeys(p.entry for p in proofs.values() if p.entry))
+        # An overview brings its own cards, such as the main projects or the list of skills.
+        cards = next((json.loads(p.cards) for p in proofs.values() if p.cards), {})
+        entries = [*cards.pop("projects", []), *cards.pop("jobs", [])] or entries
         return {
             "kind": "live",
             "text": lines,
             "sources": {i: _source(p) for i, p in proofs.items()},
-            "projects": [e for e in entries if e.startswith("PRJ-")][:4],
-            "jobs": [e for e in entries if e.startswith("EXP-")][:3],
+            "projects": [e for e in entries if e.startswith("PRJ-")][:6],
+            "jobs": [e for e in entries if e.startswith("EXP-")][:4],
             "next": reply.next,
             "nodes": [e.id for e in draft.nodes][:24],
             "steps": draft.steps,
-            **{s: True for s in reply.show},
+            **cards,
+            **({} if cards else {s: True for s in reply.show}),
         }

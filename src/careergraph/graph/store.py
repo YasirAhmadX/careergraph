@@ -15,6 +15,7 @@ import argparse
 import json
 import math
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -68,6 +69,8 @@ class Proof:
     place: str = ""
     about: tuple[str, ...] = ()
     score: float = 0.0
+    # For an overview: the cards that go with it, as JSON.
+    cards: str = ""
 
 
 @dataclass
@@ -82,7 +85,7 @@ def label(kind: str) -> str:
 
 # Only these leave the database. A whole node would bring its 1,536-number vector along.
 ENTITY = "{" + ", ".join(f".{f}" for f in Entity.__dataclass_fields__) + "}"
-PROOF = "{.id, .kind, .title, .text, .url, .entry, .author, .place}"
+PROOF = "{.id, .kind, .title, .text, .url, .entry, .author, .place, .cards}"
 
 
 def _entity(node: dict[str, Any]) -> Entity:
@@ -121,10 +124,13 @@ class GraphStore:
         centres = entity_vectors(graph, vectors)
         entities = [
             {k: e.get(k) or "" for k in ("id", "type", "name", "description", "when", "entry", "team", "community")}
-            | {"other_names": ", ".join(e["aliases"]), "links": json.dumps(e["links"]), "vector": centres.get(e["id"]), "label": label(e["type"])}
+            | {"other_names": ", ".join(e["aliases"]), "links": json.dumps(e["links"]), "vector": centres.get(e["id"]), "label": label(e["type"]), "rank": e.get("rank") or 99}
             for e in graph["entities"]
         ]
-        evidence = [{k: v for k, v in e.items() if k != "source"} | {"vector": vectors.get(e["id"])} for e in graph["evidence"]]
+        evidence = [
+            {k: v for k, v in e.items() if k != "source"} | {"vector": vectors.get(e["id"]), "cards": json.dumps(e["cards"]) if e.get("cards") else ""}
+            for e in graph["evidence"]
+        ]
         groups = [{k: g[k] for k in ("id", "name", "summary", "members", "evidence")} for g in graph["communities"]]
 
         def replace(tx: ManagedTransaction) -> None:
@@ -231,6 +237,15 @@ class GraphStore:
         found = {r["e"]["id"]: _proof(r["e"], r["about"]) for r in rows}
         return [found[i] for i in ids if i in found]
 
+    def entities(self, ids: Iterable[str]) -> list[Entity]:
+        rows = self._run(f"MATCH (n:Entity) WHERE n.id IN $ids AND NOT n:Person RETURN n {ENTITY} AS n ORDER BY n.rank, n.id", ids=list(ids))
+        return [_entity(r["n"]) for r in rows]
+
+    def overviews(self) -> list[tuple[list[str], Proof]]:
+        """The owner's short answers, each with the phrases people use to ask for it."""
+        rows = self._run(f"MATCH (e:Evidence {{place: 'Overview'}}) RETURN e {PROOF} AS e, e.other_names AS ask, [(e)-[:ABOUT]->(n) | n.id] AS about ORDER BY e.id")
+        return [(r["ask"].split(", "), _proof(r["e"], r["about"])) for r in rows]
+
     def approved(self, entries: list[str]) -> list[Proof]:
         """Every approved fact about these projects and jobs, so nothing about who did what is missed."""
         rows = self._run(
@@ -277,12 +292,12 @@ class GraphStore:
         return [([_entity(n) for n in r["nodes"]], r["types"], r["evidence"]) for r in rows]
 
     def listing(self, kind: str, linked_to: str = "") -> list[Entity]:
-        """Entities of one type, newest first. Work that uses a kind of the other entity counts as linked to it."""
+        """Entities of one type, the owner's main work first, then the newest. Work that uses a kind of the other entity counts as linked to it."""
         rows = self._run(
             f"""MATCH (n:Entity {{type: $kind}})
                 WHERE $other = '' OR EXISTS {{ MATCH (n)-[:{LINK}]-(:Entity {{id: $other}}) }}
                    OR EXISTS {{ MATCH (n)-[:USES]->(:Entity)-[:KIND_OF]->{{1,3}}(:Entity {{id: $other}}) }}
-                WITH n ORDER BY n.team <> '' DESC, right(n.when, 4) DESC, n.name LIMIT 60 RETURN n {ENTITY} AS n""",
+                WITH n ORDER BY n.rank, n.team <> '' DESC, right(n.when, 4) DESC, n.name LIMIT 60 RETURN n {ENTITY} AS n""",
             kind=kind,
             other=linked_to,
         )

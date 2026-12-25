@@ -41,6 +41,8 @@ How to write the claims:
 - When asked how two things relate, call find_path, then name what they share, such as a skill or a topic, and say how
   each of them uses it.
 - Commit counts only show commits: say "I made all 14 commits", never "I was the only developer".
+- When you are shown how {name} answers this question, answer the same way: 2 or 3 claims that restate and cite that
+  evidence, in its order and at its length. Add nothing from elsewhere unless the QUESTION asks for more.
 - For how something works, use the code, README, slide and video evidence, and explain it simply.
 - Before saying who did what, read every piece of evidence on that project. When teammates built some parts and
   {name} built others, say both.
@@ -96,7 +98,7 @@ TOOLS = [
     _tool("open_node", "Everything linked to one project, job, skill, topic, repository or other node, with evidence.", ["name"], name={"type": "string"}),
     _tool(
         "list_nodes",
-        "All nodes of one type, newest first. With linked_to, only those linked to that node: all projects that use PyTorch, for example.",
+        "All nodes of one type, the main ones first. With linked_to, only those linked to that node: all projects that use PyTorch, for example.",
         ["type"],
         type={"type": "string", "enum": TYPES},
         linked_to={"type": "string"},
@@ -271,14 +273,21 @@ class Researcher:
             kept.append({"text": text, "proofs": cited})
         return kept, dropped
 
-    def run(self, question: str, first: Found, language: str = "English") -> Iterator[str | Draft]:
+    def run(self, question: str, first: Found, overview: Proof | None = None) -> Iterator[str | Draft]:
         """Yields a line for each step, then the draft."""
         notes, draft = Notes(self.teams), Draft()
-        opening = [f"ABOUT {self.name.upper()} AND THIS SITE", notes.show(self.person), notes.show(CHAT), "", self._found(notes, first)]
+        opening = [f"ABOUT {self.name.upper()} AND THIS SITE", notes.show(self.person), notes.show(CHAT), ""]
+        if overview:
+            # Nothing else is shown, or the agent would mix it in. It can still search if the visitor asks for more.
+            opening = [*opening[:3], f"HOW {self.name.upper()} ANSWERS THIS QUESTION", notes.show(overview)]
+            first = Found()
+            notes.nodes |= {e.id: e for e in self.store.entities(overview.about)}
+        else:
+            opening.append(self._found(notes, first))
         # The closest nodes with all their links, and everything approved about the closest work, often save a call.
         work = [e for e in first.entities if e.type in ("Project", "Job")][:3]
         full = list(dict.fromkeys([*first.entities[:2], *work]))
-        opening += ["CLOSEST NODES IN FULL", *(notes.show_node(e, self.store.neighbours(e.id)) for e in full)]
+        opening += ["CLOSEST NODES IN FULL"] * bool(full) + [*(notes.show_node(e, self.store.neighbours(e.id)) for e in full)]
         opening += [line for line in map(notes.show, self.store.approved([e.entry for e in work])) if not line.endswith("(above)")]
         contents: list[dict[str, Any]] = [{"role": "user", "parts": [{"text": "\n".join([*opening, "", "QUESTION", question])}]}]
         model = ""

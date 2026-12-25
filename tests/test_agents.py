@@ -8,7 +8,7 @@ try:
     from careergraph.agents import checks, guard, presenter, researcher
     from careergraph.agents.pipeline import Outcome, Pipeline
     from careergraph.agents.researcher import Draft, answered, uncovered
-    from careergraph.graph.search import pagerank
+    from careergraph.graph.search import covers, pagerank
     from careergraph.graph.store import Entity, Proof, Subgraph
     from careergraph.providers import ProviderError
     from tests.standins import FakeEmbedder, FakeLLM
@@ -26,6 +26,13 @@ class TinyStore:
 
     def meta(self) -> dict[str, Any]:
         return {"version": "1", "name": "Maya Fernandes", "about": "I study data.", "links": ["GitHub"], "known": ["TideWatch"], "teams": {"PRJ-1": "Pair project"}}
+
+    def entities(self, ids: Any) -> list[Entity]:
+        return [e for e in (TIDEWATCH,) if e.id in ids]
+
+    def overviews(self) -> Any:
+        text = "I study data and predict tides."
+        return [(["what do you do"], Proof("overview:do", "fact", "Overview: do", text, place="Overview", about=("project:tidewatch",), cards='{"projects": ["PRJ-1"], "skills": true}'))]
 
     def near(self, vector: list[float], limit: int) -> Any:
         return [("t", 0.9)], [("project:tidewatch", 0.9)]
@@ -217,6 +224,23 @@ class GraphAgentTests(unittest.TestCase):
         with self.assertLogs("careergraph", "WARNING"):
             answer, *_ = run("How good is TideWatch?", ALLOW, [good], WRITTEN, embedder)
         self.assertEqual(answer["kind"], "live")
+
+    def test_a_general_answer_fits_only_a_general_question(self) -> None:
+        self.assertEqual(covers("What projects have you built?", ["what have you built", "your project"]), 1)
+        self.assertEqual(covers("Who are you?", ["who are you"]), 1)
+        self.assertLess(covers("What did the reviewer agent at Northwind check?", ["northwind", "ai agents"]), 0.6)
+        self.assertEqual(covers("Do you know Rust?", ["skills"]), 0)
+
+    def test_a_common_question_gets_the_owners_answer_and_its_cards(self) -> None:
+        def restate(seen: str) -> Any:
+            self.assertIn("HOW MAYA FERNANDES ANSWERS THIS QUESTION", seen)
+            label = re.findall(r"(E\d) \[Overview: do", seen)[0]
+            return submit(("I study data and predict tides.", label, "I study data"))
+
+        ruling = ALLOW | {"question": "What do you do?"}
+        answer, *_ = run("What do you do?", ruling, [restate], WRITTEN | {"lines": [line("I study data and predict tides.", "C1")], "show": ["contact"]})
+        self.assertEqual((answer["projects"], answer["skills"], "contact" in answer), (["PRJ-1"], True, False))
+        self.assertEqual(answer["nodes"], ["project:tidewatch"])
 
     def test_the_walk_favours_nodes_near_the_seeds(self) -> None:
         links = [("a", "X", "b"), ("b", "X", "c"), ("c", "X", "d"), ("x", "X", "y")]

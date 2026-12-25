@@ -107,8 +107,9 @@ def skeleton(graph: Graph, content: dict[str, Any], collected: dict[str, Any]) -
         for tag in job["tags"]:
             named = [f["id"] for f in facts if f["entry"] == job["id"] and flat(tag) in flat(f["text"])]
             graph.relate(node, "USES", graph.thing("Skill", tag), named or job["facts"])
-    for project in content["projects"]:
-        node = graph.add("Project", project["name"], project["summary"]["text"], id=project["slug"], entry=project["id"], when=project["year"], links=project["links"], team=project["team"])
+    for rank, project in enumerate(content["projects"], start=1):
+        # The owner lists the main work first.
+        node = graph.add("Project", project["name"], project["summary"]["text"], id=project["slug"], rank=rank, entry=project["id"], when=project["year"], links=project["links"], team=project["team"])
         led = "led by me" in project["team"].lower()
         graph.relate(me, "LED" if led else "BUILT", node, project["summary"]["facts"], project["team"])
         nodes[project["id"]] = node
@@ -369,12 +370,37 @@ def embed(embedder: Embedder, cache: Path, items: dict[str, tuple[str, str]]) ->
     return {i: _unpack(done[digests[i]]) for i in items if digests[i] in done}, len(todo)
 
 
-def build(collected: dict[str, Any], content: dict[str, Any], llm: LLM | None, cache: Path) -> tuple[dict[str, Any], str]:
-    graph = Graph()
-    evidence = collected["evidence"]
+def overviews(graph: Graph, content: dict[str, Any]) -> list[dict[str, Any]]:
+    """The owner's own short answers to common questions, as evidence. Each rests on approved facts, is about what
+    those facts are about, and names the cards that the site shows with it."""
+    found = []
+    for answer in content["answers"]:
+        lines = [line for line in answer["text"] if line["facts"]]
+        if not lines:
+            continue
+        item = {
+            "id": f"overview:{answer['id']}", "source": "profile", "kind": "fact", "title": f"Overview: {answer['id'].replace('-', ' ')}",
+            "text": " ".join(line["text"] for line in lines), "url": "", "entry": "", "author": "owner", "place": "Overview",
+            "other_names": ", ".join(answer["ask"]),
+            "cards": {k: v for k, v in answer.items() if k not in ("id", "ask", "text", "next") and v},
+        }
+        for line in lines:
+            for fact in line["facts"]:
+                graph.about[item["id"]] |= graph.about[fact]
+        found.append(item)
+    return found
+
+
+def _safe(evidence: list[dict[str, Any]]) -> list[dict[str, Any]]:
     for item in evidence:
         if find_secrets(item["text"]) or redact_contacts(item["text"])[1]:
             raise ValueError(f"evidence {item['id']} holds a secret or contact detail")
+    return evidence
+
+
+def build(collected: dict[str, Any], content: dict[str, Any], llm: LLM | None, cache: Path) -> tuple[dict[str, Any], str]:
+    graph = Graph()
+    evidence = _safe(collected["evidence"])  # before any of it goes to a model
     nodes = skeleton(graph, content, collected)
     kept = refused = joined = 0
     if llm:
@@ -387,6 +413,7 @@ def build(collected: dict[str, Any], content: dict[str, Any], llm: LLM | None, c
     member = {n: g["id"] for g in groups for n in g["members"]}
     for node, entity in graph.entities.items():
         entity["community"] = member.get(node, "")
+    evidence = evidence + _safe(overviews(graph, content))
     result = {
         "name": content["person"]["name"],
         "entities": list(graph.entities.values()),

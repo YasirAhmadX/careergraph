@@ -91,6 +91,14 @@ class StoreTests(unittest.TestCase):
         self.assertEqual([e.name for e in self.store.listing("Project", api.id)], ["TideWatch"])
         self.assertEqual(self.store.listing("Project", "nothing"), [])
 
+    def test_an_overview_brings_its_phrases_cards_and_nodes(self) -> None:
+        [(phrases, proof)] = self.store.overviews()
+        self.assertIn("experience", phrases)
+        self.assertEqual(json.loads(proof.cards), {"jobs": ["EXP-1"]})
+        found = self.store.entities(proof.about)
+        self.assertTrue(found)
+        self.assertNotIn("Person", {e.type for e in found})
+
     def test_the_answer_streams_after_the_steps(self) -> None:
         reply = self.ask("How good are the tides?")
         lines = [json.loads(x) for x in reply.text.splitlines()]

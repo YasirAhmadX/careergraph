@@ -79,6 +79,8 @@ changed.
 
 1. The **guard** decides whether to answer. Known attack patterns are caught by code,
    the rest by Gemini. The first graph search runs at the same time, to save a second.
+   A common question, such as "What are your skills?", gets the owner's own approved
+   answer as its evidence, with the cards that go with it.
 2. **Search**: vector and word indexes find the closest nodes and texts. Their
    neighbourhood, two links deep, is scored with personalized PageRank. The best texts
    come from the best nodes.
@@ -87,11 +89,12 @@ changed.
    claims, each with quotes.
 4. **Code** checks every claim: quotes, numbers and names must be in the evidence. A
    description alone does not prove who did the work, a listed skill is not experience,
-   team work is called team work, and a denial needs a source that says no. The agent gets one chance to repair what failed.
+   team work is called team work, and a denial needs a source that says no. The agent gets
+   one chance to repair what failed.
 5. The **editor** compares each claim with its evidence and drops any that says more. A
    claim can quote its source and still add an ability it does not have. Then it writes
-   the answer. Every sentence is checked again, and one that fails
-   is replaced by the claim behind it. Private details are removed by code.
+   the answer. Every sentence is checked again, and one that fails is replaced by the claim
+   behind it. Private details are removed by code.
 
 If the service is down or over its limit, the site answers from prepared answers in the
 browser.
@@ -159,9 +162,11 @@ long for a chat.
 
 - Embeddings: 1,000 texts a day. A question needs one. When they run out, search goes on
   with words and links.
-- Generation: about 15 requests a minute per model. A question needs three to five, so
-  about six questions a minute across both models. Answers to repeated questions are
-  cached.
+- Generation: about 15 requests a minute and 500 a day for each of the two main models. A
+  third, `gemini-2.5-flash-lite`, steps in last and has a smaller limit. A question needs
+  three to five requests, so expect about 200 to 300 new questions a day. Answers to
+  repeated questions are cached and cost nothing. A model over its limit is skipped until
+  its time is up, and when all are, the site answers from the browser.
 
 ### Building and evaluation
 

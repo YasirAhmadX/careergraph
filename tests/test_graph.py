@@ -1,5 +1,6 @@
 """Building the graph from the sample person, and reading sources."""
 
+import json
 import subprocess
 import tempfile
 import unittest
@@ -84,6 +85,13 @@ class BuildTests(unittest.TestCase):
         self.assertTrue(all(e["about"] and set(e["about"]) <= ids for e in graph["evidence"]))
         proofs = {e["id"] for e in graph["evidence"]}
         self.assertTrue(all(set(r["evidence"]) <= proofs for r in graph["relations"]))
+
+    def test_the_owners_short_answers_become_evidence_with_cards(self) -> None:
+        graph = json.loads((SAMPLE / "site/graph.json").read_text(encoding="utf-8"))
+        found = next(e for e in graph["evidence"] if e["id"] == "overview:work")
+        self.assertEqual((found["kind"], found["cards"]), ("fact", {"jobs": ["EXP-1"]}))
+        self.assertTrue(any(n.startswith("job:") for n in found["about"]))
+        self.assertFalse(any(e["id"] == "overview:contact" for e in graph["evidence"]))  # it rests on no fact
 
     def test_evidence_with_contact_details_is_refused(self) -> None:
         collected = collect(SAMPLE / "sources.toml")
