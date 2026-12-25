@@ -34,7 +34,7 @@ export class Scene {
   private view: ForceGraph3DInstance<Placed, Drawn>;
   private balls = new Map<string, Ball>();
   /** One material for each state of a link. Later ones are drawn over earlier ones. */
-  private wires = { off: this.line(), calm: this.line(), on: this.line() };
+  private wires = { gone: this.line(false), off: this.line(), calm: this.line(), on: this.line() };
   /** Names are written on a flat sheet over the scene, so they stay sharp at any distance. */
   private sheet = document.createElement("canvas");
   private pen = this.sheet.getContext("2d")!;
@@ -71,6 +71,7 @@ export class Scene {
       .nodeLabel(() => "")
       .nodeThreeObject((n) => this.draw(n))
       .linkMaterial((l) => this.wires[this.wire(l)])
+      .linkHoverPrecision(0) // links do nothing when clicked, so they must not catch clicks
       .onNodeClick((n) => onPick(n.id))
       .onBackgroundClick(() => onPick(""))
       .onNodeHover((n) => {
@@ -161,7 +162,7 @@ export class Scene {
       spot.applyMatrix4(camera.projectionMatrix);
       const [x, y] = [((spot.x + 1) / 2) * w, ((1 - spot.y) / 2) * h - (radius(n) * 1.2 * zoom) / depth - 6];
       const area: (typeof taken)[number] = [x - width / 2 - 5, y - size - 1, x + width / 2 + 5, y + 5];
-      const fits = depth > 5 && !this.hidden.has(n.group) && taken.length < most && area[2] > 0 && area[0] < w && area[3] > 0 && area[1] < h
+      const fits = depth > 5 && !this.gone(n) && taken.length < most && area[2] > 0 && area[0] < w && area[3] > 0 && area[1] < h
         && !taken.some((t) => area[0] < t[2] && area[2] > t[0] && area[1] < t[3] && area[3] > t[1]);
       if (fits) taken.push(area);
       label.alpha = Math.max(0, Math.min(1, label.alpha + (fits ? 0.12 : -0.2) * (moves ? 1 : 10)));
@@ -174,12 +175,18 @@ export class Scene {
     pen.globalAlpha = 1;
   }
 
-  private line() {
-    return new THREE.LineBasicMaterial({ depthWrite: false });
+  private line(visible = true) {
+    return new THREE.LineBasicMaterial({ depthWrite: false, visible });
   }
 
-  private wire(l: Drawn): "off" | "calm" | "on" {
+  /** A filter hides a node, unless the visitor opened that node. */
+  private gone(n: Placed): boolean {
+    return this.hidden.has(n.group) && n.id !== this.picked;
+  }
+
+  private wire(l: Drawn): "gone" | "off" | "calm" | "on" {
     const [a, b] = [idOf(l.source), idOf(l.target)];
+    if (this.gone(this.byId.get(a)!) || this.gone(this.byId.get(b)!)) return "gone";
     const focus = this.hovered || this.picked;
     if ((focus && (a === focus || b === focus)) || (this.lit?.has(a) && this.lit.has(b))) return "on";
     return this.lit || this.picked ? "off" : "calm";
@@ -197,6 +204,8 @@ export class Scene {
     this.inks = { ink: this.colour("--ink"), paper: this.colour("--paper") };
     for (const [id, ball] of this.balls) {
       const n = this.byId.get(id)!;
+      // The camera and the pointer only see layer 0.
+      ball.layers.set(this.gone(n) ? 1 : 0);
       const strong = this.lit ? this.lit.has(id) : !this.picked || id === this.picked || Boolean(this.near.get(this.picked)?.has(id));
       const close = id === focus || Boolean(around?.has(id));
       const faint = !strong && !close;
@@ -312,11 +321,11 @@ export class Scene {
     this.look(middle, Math.max(60, this.span(middle, nodes, 0.9)), 1000);
   }
 
+  /** Hide groups. The library's own filter deletes what it hides and brings it back without a position, so it isn't used. */
   show(hidden: Set<Group>) {
     this.hidden = hidden;
-    this.last = "";
-    this.view.nodeVisibility((n) => !this.hidden.has(n.group));
-    this.view.linkVisibility((l) => [l.source, l.target].every((end) => !this.hidden.has((this.byId.get(idOf(end)) as Placed).group)));
+    this.hovered = "";
+    this.paint();
   }
 
   close() {
