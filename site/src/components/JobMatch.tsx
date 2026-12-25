@@ -70,7 +70,7 @@ export default function JobMatch({ skills, work, elsewhere }: Props) {
             <p>{listOf(match.missing)}. This site has no evidence either way.</p>
           </section>
         )}
-        {enough && !nothing && <p><a className="button" href="/#contact">Get in touch about this role</a></p>}
+        {enough && !nothing && <p><a className="button" href="/chat/#q=How%20can%20I%20contact%20you%3F">Get in touch about this role</a></p>}
       </div>
     </div>
   );

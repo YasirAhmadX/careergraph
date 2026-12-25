@@ -40,7 +40,12 @@ for (const q of read("questions") as Question[]) {
 }
 
 test("follow-up questions all lead somewhere", () => {
-  const next = new Set<string>([...content.starters, ...content.answers.flatMap((a: { next: string[] }) => a.next)]);
+  const next = new Set<string>([
+    ...content.starters,
+    ...content.quick.map((q: { ask: string }) => q.ask),
+    ...content.groups.flatMap((g: { questions: string[] }) => g.questions),
+    ...content.answers.flatMap((a: { next: string[] }) => a.next),
+  ]);
   for (const q of next) assert.notEqual(engine.answer(q).kind, "none", q);
   for (const q of next) assert.notEqual(engine.answer(q).kind, "search", q);
 });

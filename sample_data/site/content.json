@@ -22,6 +22,33 @@
   "What did you do at Northwind?",
   "How can I contact you?"
  ],
+ "quick": [
+  {
+   "label": "Projects",
+   "icon": "projects",
+   "ask": "What is TideWatch?"
+  },
+  {
+   "label": "Work",
+   "icon": "me",
+   "ask": "What did you do at Northwind?"
+  },
+  {
+   "label": "Contact",
+   "icon": "contact",
+   "ask": "How can I contact you?"
+  }
+ ],
+ "groups": [
+  {
+   "name": "Work",
+   "questions": [
+    "What did you do at Northwind?",
+    "What is TideWatch?",
+    "Do you know FastAPI?"
+   ]
+  }
+ ],
  "experience": [
   {
    "id": "EXP-1",

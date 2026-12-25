@@ -1,0 +1,10 @@
+---
+import Chat from "../components/Chat";
+import Page from "../layouts/Page.astro";
+import { content } from "../lib/data";
+import "../styles/stage.css";
+---
+<Page title="Ask" description={`Ask about the work and experience of ${content.person.name}.`} stage>
+  <link rel="preload" href="/data.json" as="fetch" crossorigin="anonymous" slot="head" />
+  <Chat client:load quick={content.quick} groups={content.groups} />
+</Page>

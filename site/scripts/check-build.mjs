@@ -15,7 +15,8 @@ for (const [page, text] of html) {
     if (file === "" || file.endsWith("/")) file += "index.html";
     const full = join(dist, file);
     if (!existsSync(full) || !statSync(full).isFile()) problems.push(`${page}: ${link} is missing`);
-    else if (id && !html.get(file)?.includes(`id="${id}"`)) problems.push(`${page}: ${link} has no such section`);
+    // "#q=" carries a question to the chat, it is not a section.
+    else if (id && !id.startsWith("q=") && !html.get(file)?.includes(`id="${id}"`)) problems.push(`${page}: ${link} has no such section`);
   }
   if (!text.includes("<style>")) problems.push(`${page}: has no styles`);
 }

@@ -2,17 +2,17 @@
 .map h2 { font-size: 1.15rem; letter-spacing: -0.01em; }
 .map-skills { display: grid; gap: 1.8rem; }
 .map-skills ul { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; }
-.map-skills button { border: 1.5px solid var(--line); border-radius: 0.55rem; background: var(--raised); padding: 0.32rem 0.7rem; }
-.map-skills button:hover { border-color: var(--violet); }
+.map-skills button { border: 1.5px solid var(--line); border-radius: 99rem; background: var(--raised); padding: 0.32rem 0.7rem; }
+.map-skills button:hover { border-color: var(--accent); }
 .map-skills button.dim { opacity: 0.35; }
-.map-skills button[aria-pressed="true"] { background: var(--violet); border-color: var(--violet); color: var(--on-violet); }
+.map-skills button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .map-skills button span { font: 600 0.75rem var(--mono); margin-left: 0.45rem; opacity: 0.75; }
 .map-work { position: sticky; top: 5.5rem; max-height: calc(100dvh - 7rem); overflow: auto; border-left: 1.5px solid var(--ink); padding-left: 1.6rem; display: grid; gap: 0.9rem; }
 .map-work h2 { font-size: 1.5rem; }
 .map-work li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; border-bottom: 1px solid var(--line); }
 .map-work li.dim { opacity: 0.45; }
 .map-work li button { border: 0; background: none; padding: 0.55rem 0; text-align: left; font-weight: 600; }
-.map-work li button[aria-pressed="true"] { color: var(--violet); }
+.map-work li button[aria-pressed="true"] { color: var(--accent); }
 .map-work li button span { display: block; font-weight: 400; font-size: 0.9rem; color: var(--soft); }
 .map-work .button { justify-self: start; }
 @media (max-width: 56rem) {

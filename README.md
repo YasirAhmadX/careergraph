@@ -1,7 +1,7 @@
 # CareerGraph
 
-A portfolio site that answers questions about a person's projects, skills and
-experience. Every claim has a number. Click it to see the approved fact behind it and
+A chat-first portfolio site. Visitors ask a small robot about a person's projects,
+skills and experience, and it answers with text and cards. Every claim has a number. Click it to see the approved fact behind it and
 open its source. When nothing fits, the site says so instead of guessing.
 
 **Status:** the site works and answers in the browser, from prepared answers and a
@@ -48,4 +48,6 @@ name; build and preview do.
 
 ## Licences
 
-The fonts in `site/public/fonts` use the SIL Open Font License, included beside them.
+See [site/THIRD_PARTY.md](site/THIRD_PARTY.md). The layout is inspired by
+[toukoum/portfolio](https://github.com/toukoum/portfolio). That project has no licence,
+so none of its code, text or pictures are used here.

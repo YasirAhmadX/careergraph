@@ -239,7 +239,8 @@ fast static pages, and React is used only where the page is interactive.
 
 | Page | Content |
 |---|---|
-| Home | A question box first, with starter questions. Below it: selected work, experience, recognition, contact |
+| Home | One screen: greeting, robot, question box, five quick buttons, colours that follow the pointer |
+| Chat | One question at a time, answered with text and cards: profile, projects, skills, jobs, contact. The question stays in the address after `#`, so Back works and it is never sent |
 | Work | Every project: role, team, results, and the evidence behind each claim |
 | Experience | Jobs, education, recognition, certificates, activities |
 | Skills | Each skill linked to the projects and jobs that show it. Skills with no such work are listed apart |

@@ -71,7 +71,16 @@ export interface WrittenAnswer {
   match?: boolean;
   how?: boolean;
   profiles?: boolean;
+  /** Cards shown with the answer. */
+  me?: boolean;
+  certifications?: boolean;
   next: string[];
+}
+
+export interface Quick {
+  label: string;
+  icon: "me" | "projects" | "skills" | "fun" | "contact";
+  ask: string;
 }
 
 export interface Content {
@@ -84,6 +93,10 @@ export interface Content {
     formEndpoint?: string;
   };
   starters: string[];
+  /** The buttons on the first screen. */
+  quick: Quick[];
+  /** Longer list of suggested questions. */
+  groups: { name: string; questions: string[] }[];
   experience: Job[];
   projects: Project[];
   recognition: Claim[];
@@ -116,5 +129,8 @@ export interface Answer {
   match?: boolean;
   how?: boolean;
   profiles?: boolean;
+  /** Cards shown with the answer. */
+  me?: boolean;
+  certifications?: boolean;
   next: string[];
 }
