@@ -107,6 +107,34 @@
    "community": "community:0"
   },
   {
+   "id": "project:quayside",
+   "type": "Project",
+   "name": "Quayside",
+   "description": "An idea, not built: a sensor network that warns when a harbour wall moves.",
+   "links": [],
+   "aliases": [],
+   "entry": "deck-quayside",
+   "when": "",
+   "team": "",
+   "community": ""
+  },
+  {
+   "id": "slides:deck-quayside",
+   "type": "Slides",
+   "name": "Quayside slides",
+   "description": "Slides from a course project",
+   "links": [
+    {
+     "label": "Canva",
+     "url": "https://example.com/quayside"
+    }
+   ],
+   "aliases": [],
+   "entry": "",
+   "when": "",
+   "community": ""
+  },
+  {
    "id": "skill-area:backend",
    "type": "Skill area",
    "name": "Backend",
@@ -199,6 +227,33 @@
    "to": "slides:deck-tidewatch",
    "evidence": [
     "x5ac7c7535a"
+   ],
+   "note": ""
+  },
+  {
+   "from": "person:maya-fernandes",
+   "type": "PROPOSED",
+   "to": "project:quayside",
+   "evidence": [
+    "x6d788b2a35"
+   ],
+   "note": ""
+  },
+  {
+   "from": "project:quayside",
+   "type": "COVERS",
+   "to": "skill:python",
+   "evidence": [
+    "x6d788b2a35"
+   ],
+   "note": ""
+  },
+  {
+   "from": "project:quayside",
+   "type": "PRESENTED_IN",
+   "to": "slides:deck-quayside",
+   "evidence": [
+    "x6d788b2a35"
    ],
    "note": ""
   },
@@ -427,6 +482,23 @@
    ]
   },
   {
+   "id": "x6d788b2a35",
+   "source": "deck:quayside",
+   "kind": "slide",
+   "title": "Quayside slides",
+   "text": "The idea\nTilt sensors on the harbour wall report every minute. A Python service compares them with the tide and warns when the wall moves.",
+   "url": "https://example.com/quayside#2",
+   "entry": "deck-quayside",
+   "author": "owner",
+   "place": "slide 2",
+   "about": [
+    "person:maya-fernandes",
+    "project:quayside",
+    "skill:python",
+    "slides:deck-quayside"
+   ]
+  },
+  {
    "id": "overview:work",
    "source": "profile",
    "kind": "fact",
@@ -450,5 +522,5 @@
    ]
   }
  ],
- "version": "fc15ac4c1fbf"
+ "version": "1a6fdeb3801c"
 }

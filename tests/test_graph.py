@@ -22,7 +22,7 @@ SAMPLE = Path(__file__).parents[1] / "sample_data"
 class SourceTests(unittest.TestCase):
     def test_slides_lose_names_and_outdated_figures(self) -> None:
         slides = [e["text"] for e in collect(SAMPLE / "sources.toml")["evidence"] if e["kind"] == "slide"]
-        self.assertEqual(len(slides), 3)
+        self.assertEqual(len(slides), 4)
         self.assertNotIn("9.9", " ".join(slides))
         self.assertIn("a teammate collected the gauge data", slides[2])
 
@@ -92,6 +92,16 @@ class BuildTests(unittest.TestCase):
         self.assertEqual((found["kind"], found["cards"]), ("fact", {"jobs": ["EXP-1"]}))
         self.assertTrue(any(n.startswith("job:") for n in found["about"]))
         self.assertFalse(any(e["id"] == "overview:contact" for e in graph["evidence"]))  # it rests on no fact
+
+    def test_a_project_can_come_from_slides_alone(self) -> None:
+        graph = json.loads((SAMPLE / "site/graph.json").read_text(encoding="utf-8"))
+        links = {(r["type"], r["to"]) for r in graph["relations"] if "project:quayside" in (r["from"], r["to"])}
+        self.assertEqual(links, {("PROPOSED", "project:quayside"), ("COVERS", "skill:python"), ("PRESENTED_IN", "slides:deck-quayside")})
+        collected = collect(SAMPLE / "sources.toml")
+        next(s for s in collected["sources"] if s["id"] == "deck:quayside")["details"]["project"]["skills"] = ["Rust"]
+        content = json.loads((SAMPLE / "site/content.json").read_text(encoding="utf-8"))
+        with self.assertRaises(ValueError):
+            build(collected, content, None, Path())
 
     def test_evidence_with_contact_details_is_refused(self) -> None:
         collected = collect(SAMPLE / "sources.toml")

@@ -12,6 +12,7 @@ import re
 import subprocess
 from collections import Counter, defaultdict
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 
 from careergraph.ingest.gate import find_secrets
@@ -144,7 +145,7 @@ def read_repository(
     mine, total, who, others = authorship(folder, owner)
     # A short plain handle could match an ordinary word, so only distinctive names are hidden.
     others = {o for o in others if "bot" not in o and o != "github-actions" and re.search(r"[\s\d_@-]|.{8}", o)}
-    cleaner = Cleaner((*cleaner.people, *others), cleaner.outdated)
+    cleaner = replace(cleaner, people=(*cleaner.people, *others))
     source_id = f"repo:{full_name}"
     base = f"https://github.com/{full_name}"
     skipped: list[str] = []

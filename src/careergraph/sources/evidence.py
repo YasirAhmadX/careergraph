@@ -45,13 +45,16 @@ def evidence_id(source: str, place: str, text: str) -> str:
 
 @dataclass(frozen=True)
 class Cleaner:
-    """What must never leave a source: contact details, other people's names and outdated figures."""
+    """What must never leave a source: contact details, other people's names, ID numbers and outdated figures."""
 
     people: tuple[str, ...] = ()
     outdated: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    ids: str = ""  # a pattern for numbers such as a student's registration number
 
     def clean(self, text: str, entry: str = "") -> str:
         text = redact_contacts(text)[0]
+        if self.ids:
+            text = re.sub(rf"\s*[\[(]?\s*(?:{self.ids})\s*[\])]?", "", text)
         for name in sorted(self.people, key=len, reverse=True):
             text = re.sub(rf"https?://\S*{re.escape(name)}\S*", "", text, flags=re.I)
             text = re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", "a teammate", text, flags=re.I)

@@ -83,6 +83,18 @@ class Graph:
             self.about[e] |= {start, end}
 
 
+def _from_slides(graph: Graph, me: str, entry: str, project: dict[str, Any], slides: list[dict[str, Any]]) -> str:
+    """A project known only from its slides. Each skill must be named on one of them. An idea covers things but used none."""
+    node = graph.add("Project", project["name"], project["summary"], entry=entry, when=project.get("when", ""), team=project.get("team", ""))
+    graph.relate(me, "PROPOSED" if project.get("idea") else "BUILT", node, [s["id"] for s in slides[:1]], project.get("team", ""))
+    for skill in project.get("skills", []):
+        named = [s["id"] for s in slides if flat(skill) in flat(s["text"])]
+        if not named:
+            raise ValueError(f"no slide of {project['name']} names {skill}")
+        graph.relate(node, "COVERS" if project.get("idea") else "USES", graph.thing("Skill", skill), named)
+    return node
+
+
 def skeleton(graph: Graph, content: dict[str, Any], collected: dict[str, Any]) -> dict[str, str]:
     """Everything the approved content and the sources state directly. Returns the node of each entry."""
     evidence, sources = collected["evidence"], collected["sources"]
@@ -140,9 +152,11 @@ def skeleton(graph: Graph, content: dict[str, Any], collected: dict[str, Any]) -
 
     for source in sources:
         kind, entry, d = source["kind"], source["entry"], source["details"]
-        owner = nodes.get(entry, me)
         mine = [e["id"] for e in evidence if e["source"] == source["id"]]
-        link = [{"label": {"repository": "GitHub", "video": "YouTube", "deck": "Canva", "resume": "PDF"}.get(kind, ""), "url": source["url"]}]
+        if (project := d.get("project")) and entry not in nodes:
+            nodes[entry] = _from_slides(graph, me, entry, project, [e for e in evidence if e["source"] == source["id"]])
+        owner = nodes.get(entry, me)
+        link = [{"label": {"repository": "GitHub", "video": "YouTube", "deck": "Canva", "resume": "PDF"}.get(kind, ""), "url": source["url"]}] if source["url"] else []
         if kind == "repository":
             card = [e["id"] for e in evidence if e["source"] == source["id"] and e["kind"] == "repository"]
             text = source["description"] or f"{d['title']}. {d['owner_commits']} of {d['commits']} commits by {person['name']}."
@@ -196,6 +210,7 @@ def enrich(graph: Graph, llm: LLM, cache: Path, nodes: dict[str, str], evidence:
     with ThreadPoolExecutor(3) as pool:
         results = list(pool.map(read, todo))
     texts = {e["id"]: flat(e["text"]) for e in evidence}
+    ideas = {end for _, kind, end in graph.relations if kind == "PROPOSED"}
     kept = refused = 0
     for entry, items, failed in results:
         refused += failed
@@ -204,7 +219,7 @@ def enrich(graph: Graph, llm: LLM, cache: Path, nodes: dict[str, str], evidence:
                 continue
             kept += 1
             node = graph.thing(item["type"], item["name"], item["description"])
-            graph.relate(nodes[entry], item["relation"], node, [item["evidence"]])
+            graph.relate(nodes[entry], "COVERS" if nodes[entry] in ideas else item["relation"], node, [item["evidence"]])
     # Other evidence that names a thing in full is about it too.
     for node, entity in graph.entities.items():
         if entity["type"] in ("Topic", "Skill", "Dataset", "Model", "Organization", "Event") and len(entity["name"]) > 2:

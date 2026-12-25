@@ -1,0 +1,6 @@
+[
+ {
+  "slide": 2,
+  "text": "The idea\nTilt sensors on the harbour wall report every minute. A Python service compares them with the tide and warns when the wall moves."
+ }
+]

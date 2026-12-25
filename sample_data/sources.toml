@@ -5,6 +5,7 @@ clones = "repos"
 cache = "cache"
 commit_names = ["Maya"]
 people = ["Dev Okafor"]
+ids = "STU-[0-9]+"
 ignore = []
 
 # Figures that newer, approved ones replace. Lines with them are left out.
@@ -23,3 +24,13 @@ title = "TideWatch slides"
 url = "https://example.com/tidewatch"
 text = "decks/tidewatch.json"
 about = "Slides from the project's final talk"
+
+# A project that exists only as slides.
+[[deck]]
+id = "quayside"
+title = "Quayside slides"
+url = "https://example.com/quayside"
+text = "decks/quayside.json"
+about = "Slides from a course project"
+author = "owner"
+project = { name = "Quayside", summary = "An idea, not built: a sensor network that warns when a harbour wall moves.", idea = true, skills = ["Python"] }

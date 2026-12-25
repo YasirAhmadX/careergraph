@@ -58,7 +58,7 @@ def collect(listing: Path, gemini: Any = None) -> dict[str, Any]:
     content = json.loads((base / plan["content"]).read_text(encoding="utf-8"))
     facts = json.loads((base / plan["facts"]).read_text(encoding="utf-8"))
     names = titles(content, facts)
-    cleaner = Cleaner(tuple(plan.get("people", ())), {k: tuple(v) for k, v in plan.get("outdated", {}).items()})
+    cleaner = Cleaner(tuple(plan.get("people", ())), {k: tuple(v) for k, v in plan.get("outdated", {}).items()}, plan.get("ids", ""))
     owner = tuple(plan["commit_names"])
     sources = [Source("profile", "profile", "Career profile", "", "", "Statements the owner checked and approved")]
     evidence = _facts(facts, names)
@@ -97,12 +97,14 @@ def collect(listing: Path, gemini: Any = None) -> dict[str, Any]:
                 evidence.append(Evidence(evidence_id(source_id, place, text), source_id, "video", item["title"], text, f"{url}&t={at}s", entry, "team", place))
 
     for item in plan.get("deck", []):
-        source_id, entry = f"deck:{item['id']}", item["entry"]
-        sources.append(Source(source_id, "deck", item["title"], item["url"], entry, item.get("about", "")))
+        # A project that exists only as slides is described next to them, under "project".
+        source_id, entry, url = f"deck:{item['id']}", item.get("entry") or f"deck-{item['id']}", item.get("url", "")
+        details = {"project": item["project"]} if "project" in item else {}
+        sources.append(Source(source_id, "deck", item["title"], url, entry, item.get("about", ""), details))
         for slide in json.loads((base / item["text"]).read_text(encoding="utf-8")):
             text, place = cleaner.clean(slide["text"], entry), f"slide {slide['slide']}"
             if len(text) > 60 and not find_secrets(text):
-                evidence.append(Evidence(evidence_id(source_id, place, text), source_id, "slide", item["title"], text[:1400], f"{item['url']}#{slide['slide']}", entry, "team", place))
+                evidence.append(Evidence(evidence_id(source_id, place, text), source_id, "slide", item["title"], text[:1400], f"{url}#{slide['slide']}" if url else "", entry, item.get("author", "team"), place))
 
     for item in plan.get("resume", []):
         sources.append(Source("resume", "resume", item["title"], item["url"], "", item.get("about", "")))
