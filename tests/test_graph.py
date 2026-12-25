@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from careergraph.graph.build import Graph, build
+from careergraph.graph.build import about_the_work, Graph, build
 from careergraph.graph.names import canonical, key, split_list
 from careergraph.sources.collect import collect
 from careergraph.sources.evidence import Cleaner
@@ -92,6 +92,10 @@ class BuildTests(unittest.TestCase):
         self.assertEqual((found["kind"], found["cards"]), ("fact", {"jobs": ["EXP-1"]}))
         self.assertTrue(any(n.startswith("job:") for n in found["about"]))
         self.assertFalse(any(e["id"] == "overview:contact" for e in graph["evidence"]))  # it rests on no fact
+
+    def test_a_theme_says_what_was_done_and_not_who_did_it(self) -> None:
+        text = "TideWatch forecasts tides. Maya led a team of five. It uses FastAPI."
+        self.assertEqual(about_the_work(text, "Maya Lindqvist"), "TideWatch forecasts tides. It uses FastAPI.")
 
     def test_a_project_can_come_from_slides_alone(self) -> None:
         graph = json.loads((SAMPLE / "site/graph.json").read_text(encoding="utf-8"))
