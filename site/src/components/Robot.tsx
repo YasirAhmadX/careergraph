@@ -1,7 +1,7 @@
 /** An original mascot. Its eyes follow the pointer (scripts/stage.ts) and its mouth moves while it answers. */
 export default function Robot({ talking = false }: { talking?: boolean }) {
   return (
-    <svg className={`robot${talking ? " talking" : ""}`} data-robot viewBox="0 0 240 240" aria-hidden="true">
+    <svg className={`robot${talking ? " talking" : ""}`} data-gaze viewBox="0 0 240 240" aria-hidden="true">
       <defs>
         <linearGradient id="shell" x1="0" y1="0" x2="0.4" y2="1">
           <stop offset="0" stopColor="#ffffff" />

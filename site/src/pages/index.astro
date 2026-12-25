@@ -1,16 +1,17 @@
 ---
 import { ArrowRight } from "lucide-react";
+import Avatar from "../components/Avatar";
 import { ICONS, askLink } from "../components/icons";
-import Robot from "../components/Robot";
 import Page from "../layouts/Page.astro";
 import { content, firstName } from "../lib/data";
 import "../styles/stage.css";
+const { avatar, available, resume } = content.person;
 ---
 <Page stage>
   <div class="hello">
     <div class="ghost" aria-hidden="true">{firstName}</div>
     <h1><span>Hey, I'm {firstName} 👋</span> AI Portfolio</h1>
-    <a class="face" href="/chat/" aria-label="Open the chat"><Robot /></a>
+    <a class="face" href="/chat/" aria-label="Open the chat"><Avatar src={avatar} /></a>
     <form class="ask" data-ask action="/chat/">
       <label class="hidden-label" for="question">Your question</label>
       <input id="question" autocomplete="off" maxlength="300" placeholder="Ask me anything…" />
@@ -22,7 +23,8 @@ import "../styles/stage.css";
         return <a href={askLink(q.ask)} class={`tile ${q.icon}`}><Icon size={22} />{q.label}</a>;
       })}
     </nav>
-    <p class="promise">Every claim shows its evidence. <a href="/how-it-works/">How it works</a></p>
+    {available && <a class="open" href={askLink("Are you available?")}>{available.text}</a>}
+    <p class="promise">{resume && <><a href={resume} target="_blank" rel="noopener">Resume (PDF)</a> · </>}Every claim shows its evidence. <a href="/how-it-works/">How it works</a></p>
   </div>
 </Page>
 <script>

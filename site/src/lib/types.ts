@@ -66,11 +66,12 @@ export interface WrittenAnswer {
   recognition?: boolean;
   education?: boolean;
   contact?: boolean;
-  /** Links shown under the answer: all work, job matching, how the site works, profiles. */
+  /** Links shown under the answer: all work, job matching, how the site works, profiles, the resume. */
   work?: boolean;
   match?: boolean;
   how?: boolean;
   profiles?: boolean;
+  resume?: boolean;
   /** Cards shown with the answer. */
   me?: boolean;
   certifications?: boolean;
@@ -91,6 +92,10 @@ export interface Content {
     intro: Claim;
     links: Link[];
     formEndpoint?: string;
+    /** Files in the data folder's public/ directory. Without an avatar, the robot appears. */
+    avatar?: string;
+    resume?: string;
+    available?: Claim;
   };
   starters: string[];
   /** The buttons on the first screen. */
@@ -124,11 +129,12 @@ export interface Answer {
   recognition?: boolean;
   education?: boolean;
   contact?: boolean;
-  /** Links shown under the answer: all work, job matching, how the site works, profiles. */
+  /** Links shown under the answer: all work, job matching, how the site works, profiles, the resume. */
   work?: boolean;
   match?: boolean;
   how?: boolean;
   profiles?: boolean;
+  resume?: boolean;
   /** Cards shown with the answer. */
   me?: boolean;
   certifications?: boolean;

@@ -1,18 +1,21 @@
 """Exports approved facts, and checks that website copy says nothing more.
 
-    python -m careergraph.export facts PROFILE.tex POLICY.toml SHEET.md facts.json
+    python -m careergraph.export facts PROFILE.tex POLICY.toml SHEET.md facts.json [--stated STATED.toml]
     python -m careergraph.export check content.json facts.json
 
 This is the only path from the profile to anything public. A fact is exported when
-the policy allows it and the owner ticked its current text.
+the policy allows it and the owner ticked its current text. STATED.toml holds things the
+owner said directly that the profile lacks, such as when they can start.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
+import tomllib
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -26,9 +29,9 @@ _LINK = re.compile(r"([^()|]+?)\s*\((https?://[^)\s]+)\)")
 _ENTRY_ID = re.compile(r"\b(?:EXP|PRJ|EDU|ACH|CRT|RES|ACT)-\d+\b")
 
 
-def to_fact(decision: Decision) -> dict[str, Any]:
+def to_fact(decision: Decision, dropped_links: tuple[str, ...] = ()) -> dict[str, Any]:
     item = decision.item
-    links = [{"label": m[1].strip(), "url": m[2]} for m in _LINK.finditer(item.text)]
+    links = [{"label": m[1].strip(), "url": m[2]} for m in _LINK.finditer(item.text) if m[2] not in dropped_links]
     entry = item.entry
     if not entry and item.kind is Kind.ROW and (found := _ENTRY_ID.match(item.text)):
         entry = found[0]
@@ -53,7 +56,27 @@ def export_facts(profile: str, policy: Policy, sheet: str) -> list[dict[str, Any
             continue
         if find_secrets(decision.item.text) or redact_contacts(decision.item.text)[1]:
             raise ValueError(f"line {decision.item.line} holds a secret or contact detail")
-        facts.append(to_fact(decision))
+        facts.append(to_fact(decision, policy.dropped_links))
+    return facts
+
+
+def stated_facts(raw: str) -> list[dict[str, Any]]:
+    """Facts from [[fact]] tables with a section and a text."""
+    facts = []
+    for number, table in enumerate(tomllib.loads(raw)["fact"], start=1):
+        section, text = table["section"], table["text"]
+        if find_secrets(text) or redact_contacts(text)[1]:
+            raise ValueError(f"stated fact {number} holds a secret or contact detail")
+        key = "\x1f".join((section, "", "stated", text))
+        facts.append({
+            "id": hashlib.sha256(key.encode()).hexdigest()[:10],
+            "section": section,
+            "entry": "",
+            "kind": "stated",
+            "status": "confirmed",
+            "text": text,
+            "links": [],
+        })
     return facts
 
 
@@ -107,6 +130,7 @@ def main() -> None:
     facts = commands.add_parser("facts")
     for name in ("profile", "policy", "sheet", "output"):
         facts.add_argument(name, type=Path)
+    facts.add_argument("--stated", type=Path)
     check = commands.add_parser("check")
     for name in ("content", "facts"):
         check.add_argument(name, type=Path)
@@ -117,6 +141,8 @@ def main() -> None:
 
     if args.command == "facts":
         found = export_facts(read(args.profile), Policy.load(args.policy), read(args.sheet))
+        if args.stated:
+            found += stated_facts(read(args.stated))
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(
             json.dumps(found, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"

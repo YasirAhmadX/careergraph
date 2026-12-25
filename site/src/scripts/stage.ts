@@ -1,13 +1,15 @@
-/** The robot's gaze and the colours behind the page. */
+/** The avatar's gaze and the colours behind the page. */
 addEventListener("pointermove", (event) => {
-  for (const robot of document.querySelectorAll<SVGElement>("[data-robot]")) {
-    const box = robot.getBoundingClientRect();
+  for (const avatar of document.querySelectorAll<HTMLElement | SVGElement>("[data-gaze]")) {
+    const box = avatar.getBoundingClientRect();
     const dx = event.clientX - (box.left + box.width / 2);
     const dy = event.clientY - (box.top + box.height / 2);
     const far = Math.hypot(dx, dy) || 1;
     const reach = Math.min(1, far / 260);
-    robot.style.setProperty("--look-x", `${(dx / far) * reach * 10}px`);
-    robot.style.setProperty("--look-y", `${(dy / far) * reach * 8}px`);
+    avatar.style.setProperty("--look-x", `${(dx / far) * reach * 10}px`);
+    avatar.style.setProperty("--look-y", `${(dy / far) * reach * 8}px`);
+    avatar.style.setProperty("--turn", `${(dx / far) * reach * 11}deg`);
+    avatar.style.setProperty("--tilt", `${(dy / far) * reach * -11}deg`);
   }
 }, { passive: true });
 

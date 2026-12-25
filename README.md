@@ -1,8 +1,9 @@
 # CareerGraph
 
-A chat-first portfolio site. Visitors ask a small robot about a person's projects,
-skills and experience, and it answers with text and cards. Every claim has a number. Click it to see the approved fact behind it and
-open its source. When nothing fits, the site says so instead of guessing.
+A chat-first portfolio site. Visitors ask about a person's projects, skills and
+experience, and it answers with text and cards. Every claim has a number. Click it to
+see the approved fact behind it and open its source. When nothing fits, the site says so
+instead of guessing.
 
 **Status:** the site works and answers in the browser, from prepared answers and a
 search of approved facts. Live answers from a language model, the 100-question
@@ -19,6 +20,7 @@ owner's machine and is never committed.
 2. The owner reads the sheet and approves it.
 3. `careergraph.export facts` writes the approved facts. An approval ends when the
    fact's text changes.
+   `--stated` adds facts the owner gave directly, such as when they can start.
 4. `careergraph.export check` fails if any sentence or figure in the site's copy has no
    approved fact behind it.
 
@@ -43,7 +45,9 @@ npm run preview
 ```
 
 Set `SITE_DATA` to a folder with your own `content.json`, `facts.json` and
-`questions.json`. `npm run dev` does not work if a folder in the path has `#` in its
+`questions.json`. Files in its `public/` folder, such as an avatar or a resume, are copied
+into the site; name them in `person.avatar` and `person.resume`. Without an avatar, a small
+robot appears. `npm run dev` does not work if a folder in the path has `#` in its
 name; build and preview do.
 
 ## Licences

@@ -1,7 +1,8 @@
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
-from careergraph.export import check_content, export_facts
+from careergraph.export import check_content, export_facts, stated_facts
 from careergraph.ingest.profile_tex import parse_profile
 from careergraph.review import render
 from careergraph.visibility import Policy, decide_all
@@ -30,6 +31,12 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(entry["links"], [{"label": "GitHub", "url": "https://github.com/example/tidewatch"}])
         self.assertNotIn("http", entry["text"])
 
+    def test_a_dropped_link_disappears_but_its_fact_stays(self) -> None:
+        policy = replace(self.policy, dropped_links=("https://github.com/example/tidewatch",))
+        facts = export_facts(self.profile, policy, self.sheet)
+        self.assertEqual([f["id"] for f in facts], [f["id"] for f in self.facts])
+        self.assertNotIn("example/tidewatch", str(facts))
+
     def test_copy_is_checked_against_its_evidence(self) -> None:
         def problems(text: str, facts: list[str]) -> list[str]:
             return check_content({"points": [{"text": text, "facts": facts}]}, self.facts)
@@ -39,6 +46,14 @@ class ExportTests(unittest.TestCase):
         self.assertIn("figure 2.5", problems("Error of 2.5 cm", [good])[0])
         self.assertIn("unknown fact", problems("Error of 4.1 cm", ["0000000000"])[0])
         self.assertIn("no evidence", problems("Loved by everyone", [])[0])
+
+    def test_stated_facts_can_back_a_claim_but_not_carry_contact_details(self) -> None:
+        table = '[[fact]]\nsection = "Availability"\ntext = "{}"\n'
+        facts = stated_facts(table.format("Free from June 2030."))
+        claim = {"text": "I can start in June 2030.", "facts": [facts[0]["id"]]}
+        self.assertEqual(check_content({"person": claim}, facts), [])
+        with self.assertRaises(ValueError):
+            stated_facts(table.format("Write to maya@example.com."))
 
     def test_contact_details_in_copy_are_reported(self) -> None:
         self.assertTrue(check_content({"intro": "write to maya@example.com"}, self.facts))

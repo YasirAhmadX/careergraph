@@ -8,6 +8,7 @@ const lists = [["Education", education], ["Recognition", recognition], ["Certifi
 <Page title="Experience" description={`Work experience, education and recognition of ${content.person.name}.`}>
   <section class="wrap" style="padding-block:clamp(2rem,5vw,4rem) 2rem">
     <h1>Experience</h1>
+    {content.person.resume && <p style="margin-top:1.4rem"><a class="button" href={content.person.resume} target="_blank" rel="noopener">Open my resume (PDF)</a></p>}
     <ul class="jobs" style="margin-top:2.4rem">
       {experience.map((j) => (
         <li id={j.id.toLowerCase()} style="scroll-margin-top:5rem">

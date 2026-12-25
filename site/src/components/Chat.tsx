@@ -2,10 +2,10 @@ import { ArrowUp, ChevronRight, Ellipsis, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type SubmitEvent } from "react";
 import { Engine } from "../lib/engine.ts";
 import type { Answer, Claim, Content, Job, Quick, SiteData } from "../lib/types";
+import Avatar from "./Avatar";
 import ContactForm from "./ContactForm";
 import { ICONS, askLink } from "./icons";
 import ProjectCards from "./ProjectCards";
-import Robot from "./Robot";
 
 const API = import.meta.env.PUBLIC_API_URL;
 
@@ -36,11 +36,12 @@ function Profile({ content }: { content: Content }) {
   const lines = [content.education[0]?.title, now && `${now.title.split(",")[0]}, ${now.org}`].filter(Boolean);
   return (
     <section className="profile">
-      <Robot />
+      <Avatar src={content.person.avatar} />
       <div>
         <h2>{content.person.name}</h2>
         <p className="soft">{content.person.role}</p>
         <ul>{lines.map((l) => <li key={l}>{l}</li>)}</ul>
+        {content.person.available && <p className="open">{content.person.available.text}</p>}
         <p className="pills">{[...new Set(content.projects.map((p) => p.area))].map((a) => <span key={a}>{a}</span>)}</p>
       </div>
     </section>
@@ -103,6 +104,7 @@ function Contact({ content }: { content: Content }) {
 function Reply({ answer, content, engine }: { answer: Answer; content: Content; engine: Engine }) {
   const projects = answer.projects.flatMap((id) => content.projects.find((p) => p.id === id) ?? []);
   const jobs = answer.jobs.flatMap((id) => content.experience.find((j) => j.id === id) ?? []);
+  const resume = (answer.resume || answer.me) && content.person.resume;
   let n = 0;
   return (
     <>
@@ -125,8 +127,9 @@ function Reply({ answer, content, engine }: { answer: Answer; content: Content; 
       {answer.recognition && <Records items={content.recognition} />}
       {answer.education && <Records items={content.education} />}
       {answer.certifications && <Records items={content.certifications} />}
-      {(answer.skills || answer.work || answer.match || answer.how) && (
+      {(answer.skills || answer.work || answer.match || answer.how || resume) && (
         <p className="links">
+          {resume && <a className="button" href={resume} target="_blank" rel="noopener">Open my resume (PDF)</a>}
           {answer.match && <a className="button" href="/match/">Match a job description</a>}
           {answer.work && <a className="button quiet" href="/work/">See all my work</a>}
           {answer.skills && <a className="button quiet" href="/skills/">Skills and where I used them</a>}
@@ -157,7 +160,7 @@ function Suggestions({ groups }: { groups: Content["groups"] }) {
   );
 }
 
-export default function Chat({ quick, groups }: { quick: Quick[]; groups: Content["groups"] }) {
+export default function Chat({ quick, groups, avatar }: { quick: Quick[]; groups: Content["groups"]; avatar: string | undefined }) {
   const [data, setData] = useState<SiteData>();
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<Answer>();
@@ -211,7 +214,7 @@ export default function Chat({ quick, groups }: { quick: Quick[]; groups: Conten
 
   return (
     <div className="chat">
-      <div className={`face${question ? " small" : ""}`}><Robot talking={talking} /></div>
+      <div className={`face${question ? " small" : ""}`}><Avatar src={avatar} talking={talking} /></div>
       <h1 className={question ? "question" : ""}>{question || "What would you like to know?"}</h1>
       <div className="reply" aria-live="polite">
         {!question && <Suggestions groups={groups} />}

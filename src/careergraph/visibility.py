@@ -44,6 +44,8 @@ class Policy:
     rewrite: dict[str, str] = field(default_factory=dict)
     people: tuple[str, ...] = ()
     private_link_hosts: tuple[str, ...] = ()
+    # Exact links to leave out of the export. The fact and its approval stay as they are.
+    dropped_links: tuple[str, ...] = ()
     unproven_columns: dict[str, tuple[int, ...]] = field(default_factory=dict)
 
     @classmethod
@@ -54,7 +56,7 @@ class Policy:
             raise ValueError(f"unknown policy keys: {', '.join(sorted(unknown))}")
         for key in ("public_labels_only", "unproven_columns"):
             data[key] = {k: tuple(v) for k, v in data.get(key, {}).items()}
-        for key in ("private_sections", "people", "private_link_hosts"):
+        for key in ("private_sections", "people", "private_link_hosts", "dropped_links"):
             data[key] = tuple(data.get(key, ()))
         return cls(**data)
 
