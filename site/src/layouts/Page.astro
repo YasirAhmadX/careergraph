@@ -7,11 +7,13 @@ interface Props {
   description?: string;
   /** A full-screen page: see-through header, moving colours, no footer. */
   stage?: boolean;
+  /** The page fills the window under the header. */
+  bare?: boolean;
 }
 const { person } = content;
-const { title, description = person.intro.text, stage = false } = Astro.props;
+const { title, description = person.intro.text, stage = false, bare = false } = Astro.props;
 const full = title ? `${title} | ${person.name}` : `${person.name} | ${person.role}`;
-const pages = [["/work/", "Work"], ["/experience/", "Experience"], ["/skills/", "Skills"], ["/match/", "Match a job"]] as const;
+const pages = [["/graph/", "Graph"], ["/work/", "Work"], ["/experience/", "Experience"], ["/skills/", "Skills"], ["/match/", "Match a job"]] as const;
 const here = Astro.url.pathname;
 ---
 <!doctype html>
@@ -32,7 +34,7 @@ const here = Astro.url.pathname;
       if (saved) document.documentElement.dataset.theme = saved;
     </script>
   </head>
-  <body class:list={{ stage }}>
+  <body class:list={{ stage, bare }}>
     {stage && <canvas data-fluid aria-hidden="true"></canvas>}
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
@@ -47,7 +49,7 @@ const here = Astro.url.pathname;
       </div>
     </header>
     <main id="main"><slot /></main>
-    {!stage && <footer class="site-footer">
+    {!stage && !bare && <footer class="site-footer">
       <div class="wrap">
         <div class="links">{person.links.map((l) => <a href={l.url} rel="me noopener">{l.label}</a>)}</div>
         <a href="/how-it-works/">How this site answers</a>

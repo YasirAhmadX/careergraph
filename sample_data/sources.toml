@@ -1,0 +1,25 @@
+# Every source the sample graph is built from. Paths are relative to this file.
+content = "site/content.json"
+facts = "site/facts.json"
+clones = "repos"
+cache = "cache"
+commit_names = ["Maya"]
+people = ["Dev Okafor"]
+ignore = []
+
+# Figures that newer, approved ones replace. Lines with them are left out.
+[outdated]
+"PRJ-1" = ["9.9"]
+
+# [[repo]]
+# name = "owner/name"        cloned to repos/owner_name
+# entry = "PRJ-1"            the project or job it belongs to
+# limit = 8                  how many excerpts to keep
+
+[[deck]]
+id = "tidewatch"
+entry = "PRJ-1"
+title = "TideWatch slides"
+url = "https://example.com/tidewatch"
+text = "decks/tidewatch.json"
+about = "Slides from the project's final talk"

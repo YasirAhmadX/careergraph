@@ -1,32 +1,36 @@
-"""The public API: one endpoint that answers a visitor's question.
+"""The public API: one endpoint that streams what the agents do, then the answer.
 
     uvicorn --factory careergraph.api:from_environment
+
+Each line of the reply is one JSON object: steps first, and {"answer": ...} or {"error": ...} last.
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
+from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Any
 
-import psycopg
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from neo4j.exceptions import DriverError, Neo4jError
 from pydantic import BaseModel, Field
 
-from careergraph.answer import RULES_VERSION, Answerer, empty_answer
-from careergraph.ingest.gate import find_secrets, redact_contacts
-from careergraph.providers import LLM, Embedder, ProviderError
+from careergraph.agents.pipeline import RULES_VERSION, Outcome, Pipeline
+from careergraph.providers import ProviderError
 from careergraph.settings import Settings
-from careergraph.store import Store
 
 log = logging.getLogger("careergraph")
+HEADERS = {"cache-control": "no-store", "x-accel-buffering": "no", "x-content-type-options": "nosniff"}
 
 
 class Question(BaseModel):
-    question: str = Field(min_length=1, max_length=300)
-    earlier: str = Field(default="", max_length=300)
+    question: str = Field(min_length=1, max_length=2000)
+    earlier: str = Field(default="", max_length=600)
 
 
 def _visitor(request: Request, settings: Settings) -> str:
@@ -38,7 +42,7 @@ def _visitor(request: Request, settings: Settings) -> str:
     return hashlib.sha256(f"{settings.salt}|{day}|{address}".encode()).hexdigest()[:20]
 
 
-def create_app(settings: Settings, store: Store, llm: LLM, embedder: Embedder) -> FastAPI:
+def create_app(settings: Settings, pipeline: Pipeline) -> FastAPI:
     app = FastAPI(title="CareerGraph", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(
         CORSMiddleware,
@@ -47,50 +51,59 @@ def create_app(settings: Settings, store: Store, llm: LLM, embedder: Embedder) -
         allow_headers=["content-type"],
         max_age=86400,
     )
-    answerer = Answerer(store, llm, embedder)
+    store = pipeline.store
+
+    def reply(question: str, earlier: str, key: str) -> Iterator[str]:
+        try:
+            for step in pipeline.ask(question, earlier):
+                if not isinstance(step, Outcome):
+                    yield json.dumps(step, ensure_ascii=False) + "\n"
+                    continue
+                yield json.dumps({"answer": step.answer}, ensure_ascii=False) + "\n"
+                if step.dropped:
+                    # Reasons only. Questions are not logged.
+                    log.warning("changed or dropped %d lines: %s", len(step.dropped), sorted({d.split(":")[0] for d in step.dropped}))
+                store.log_calls(step.usage)
+                if step.answer["kind"] != "none":
+                    store.remember(key, step.answer)
+        except ProviderError as error:
+            log.warning("provider failed: %s", error)
+            yield json.dumps({"error": "busy"}) + "\n"
+        except (Neo4jError, DriverError) as error:
+            log.warning("database failed: %s", type(error).__name__)
+            yield json.dumps({"error": "unavailable"}) + "\n"
 
     @app.get("/health")
     def health() -> dict[str, bool]:
         return {"live": settings.live}
 
     @app.post("/ask")
-    def ask(body: Question, request: Request) -> dict[str, Any]:
+    def ask(body: Question, request: Request) -> StreamingResponse:
         if request.headers.get("origin") not in settings.allowed_origins:
             raise HTTPException(403, "Not allowed from here")
         if not settings.live:
             raise HTTPException(503, "Live answers are off")
-        if find_secrets(body.question) or find_secrets(body.earlier):
-            return empty_answer()
-        # Visitors' own contact details never reach the model.
-        question = " ".join(redact_contacts(body.question)[0].split())
-        earlier = " ".join(redact_contacts(body.earlier)[0].split())
+        question, earlier = " ".join(body.question.split()), " ".join(body.earlier.split())
         if not question:
-            return empty_answer()
+            raise HTTPException(422, "Empty question")
         try:
-            meta = store.meta()
-            parts = (meta["version"], RULES_VERSION, llm.model, earlier.lower(), question.lower())
-            key = hashlib.sha256("\x1f".join(parts).encode()).hexdigest()
+            version = store.meta()["version"]
+            key = hashlib.sha256("\x1f".join((version, RULES_VERSION, earlier.lower(), question.lower())).encode()).hexdigest()
             if found := store.cached(key):
-                return found
+                lines: Any = iter([json.dumps({"answer": found}, ensure_ascii=False) + "\n"])
+                return StreamingResponse(lines, media_type="application/x-ndjson", headers=HEADERS)
             mine, everyone = store.count_visit(_visitor(request, settings))
-            if mine > settings.visitor_limit or everyone > settings.daily_limit:
-                raise HTTPException(429, "Too many questions today")
-            answer, dropped = answerer.answer(question, earlier)
-            if dropped:
-                # Reasons only. Questions are not logged.
-                log.warning("dropped %d claims: %s", len(dropped), sorted({d.split(":")[0] for d in dropped}))
-            store.remember(key, answer)
-            return answer
-        except ProviderError as error:
-            log.warning("provider failed: %s", error)
-            raise HTTPException(503, "Live answers are not available right now") from None
-        except psycopg.Error as error:
+        except (Neo4jError, DriverError) as error:
             log.warning("database failed: %s", type(error).__name__)
             raise HTTPException(503, "Live answers are not available right now") from None
+        if mine > settings.visitor_limit or everyone > settings.daily_limit:
+            raise HTTPException(429, "Too many questions today")
+        return StreamingResponse(reply(question, earlier, key), media_type="application/x-ndjson", headers=HEADERS)
 
     return app
 
 
 def from_environment() -> FastAPI:
     settings = Settings.from_environment()
-    return create_app(settings, Store(settings.database_url), settings.llm(), settings.embedder())
+    pipeline = Pipeline(settings.store(), settings.embedder(), settings.guard(), settings.graph_agent(), settings.writer())
+    return create_app(settings, pipeline)

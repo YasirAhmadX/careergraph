@@ -1,4 +1,6 @@
 /** Opens the evidence slip for any button that carries data-facts. */
+import type { Excerpt } from "../lib/graph-types";
+import { sources } from "../lib/sources";
 import type { Content, Fact } from "../lib/types";
 import { listWork } from "../lib/work";
 
@@ -26,6 +28,28 @@ function add(parent: Element, tag: string, text: string, className = ""): HTMLEl
   return node;
 }
 
+function addLink(parent: Element, label: string, url: string): void {
+  const link = add(parent, "a", label) as HTMLAnchorElement;
+  link.href = url;
+  link.rel = "noopener";
+}
+
+const KINDS: Record<string, string> = { readme: "From the README", code: "From the code", notebook: "From a notebook", repository: "From the repository's history", video: "From the video", slide: "From the slides" };
+
+/** Evidence outside the approved facts: an excerpt of a public source, or a node of the graph. */
+function addExcerpt(parent: Element, id: string, e: Excerpt): void {
+  const item = add(parent, "li", "");
+  add(item, "span", e.title, "from");
+  add(item, "span", e.text.length > 600 ? `${e.text.slice(0, 600)}…` : e.text);
+  if (e.kind === "graph") {
+    add(item, "span", id.startsWith("site:") ? "About this site" : "From the links in CareerGraph", "status");
+    if (id.startsWith("node:")) addLink(item, "See it in the graph", `/graph/#node=${encodeURIComponent(id.slice(5))}`);
+    return;
+  }
+  add(item, "span", `${KINDS[e.kind] ?? "From a public source"}, ${e.place}${e.author === "team" ? ". Written by teammates" : ""}`, "status");
+  if (e.url) addLink(item, "Open the source", e.url);
+}
+
 async function open(ids: string[]): Promise<void> {
   if (!dialog || !list) return;
   data ??= fetch("/data.json").then((r) => r.json());
@@ -34,7 +58,11 @@ async function open(ids: string[]): Promise<void> {
   list.replaceChildren();
   for (const id of ids) {
     const fact = facts.find((f) => f.id === id);
-    if (!fact) continue;
+    if (!fact) {
+      const excerpt = sources.get(id);
+      if (excerpt) addExcerpt(list, id, excerpt);
+      continue;
+    }
     const item = add(list, "li", "");
     add(item, "span", sourceName(fact, content), "from");
     add(item, "span", fact.text.replace(`${fact.entry} | `, "").replaceAll(" | ", " / "));
@@ -43,11 +71,7 @@ async function open(ids: string[]): Promise<void> {
     // The entry's own links are where a reader can check the claim.
     const entry = facts.find((f) => f.entry === fact.entry && f.entry !== "" && f.kind === "entry");
     const links = new Map([...fact.links, ...(entry?.links ?? [])].map((l) => [l.url, l.label]));
-    for (const [url, label] of links) {
-      const link = add(item, "a", label) as HTMLAnchorElement;
-      link.href = url;
-      link.rel = "noopener";
-    }
+    for (const [url, label] of links) addLink(item, label, url);
   }
   dialog.showModal();
 }

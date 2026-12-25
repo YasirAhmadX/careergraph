@@ -1,0 +1,16 @@
+---
+import "../styles/graph.css";
+import GraphView from "../components/GraphView";
+import { firstName } from "../lib/data";
+import { counts } from "../lib/graph";
+import Page from "../layouts/Page.astro";
+---
+<Page title="Graph" description={`Explore ${firstName}'s projects, skills and sources as a 3D graph.`} bare>
+  <div class="graph-page">
+    <h1 class="hidden-label">CareerGraph in 3D</h1>
+    <GraphView client:only="react" counts={counts}>
+      <p slot="fallback" class="graph-wait">Loading the graph…</p>
+    </GraphView>
+    <noscript><p class="graph-wait">The 3D graph needs JavaScript. <a href="/work/">See my work as a list</a>.</p></noscript>
+  </div>
+</Page>

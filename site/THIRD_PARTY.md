@@ -26,4 +26,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+The 3D graph uses [3d-force-graph](https://github.com/vasturiano/3d-force-graph), [three.js](https://threejs.org) and
+[d3-force-3d](https://github.com/vasturiano/d3-force-3d), all under the MIT licence.
+
 Icons: [Lucide](https://lucide.dev), ISC licence. Fonts: Geist and Geist Mono, SIL Open Font License, in `public/fonts`.

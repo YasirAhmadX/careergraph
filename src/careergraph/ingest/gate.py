@@ -14,7 +14,7 @@ _SECRET_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("google-api-key", re.compile(r"\bAIza[0-9A-Za-z_\-]{35}")),
     ("google-auth-key", re.compile(r"\bAQ\.[0-9A-Za-z_\-]{35,}")),
     ("groq-key", re.compile(r"\bgsk_[0-9A-Za-z]{20,}")),
-    ("openai-style-key", re.compile(r"\bsk-[0-9A-Za-z_\-]{20,}")),
+    ("openai-style-key", re.compile(r"\bsk-(?!(?:container|estimator|text|toggleable|parallel|label|dashed|hidden|top)[-_])[0-9A-Za-z_\-]{20,}")),
     ("github-token", re.compile(r"\b(?:gh[pousr]_[0-9A-Za-z]{30,}|github_pat_\w{20,})")),
     ("huggingface-token", re.compile(r"\bhf_[0-9A-Za-z]{30,}")),
     ("aws-access-key", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")),
@@ -32,7 +32,7 @@ _ASSIGNED_SECRET = re.compile(
 )
 _PLACEHOLDER = re.compile(
     r"(?i)^(?:<.*>|\$\{?.*|%.*%|\{.*\}|x{4,}|\*{4,}|\.{3,}"
-    r"|.*(?:your|example|placeholder|changeme|change_me|dummy|redacted|_here).*)$"
+    r"|.*(?:your|example|placeholder|changeme|change_me|dummy|redacted|_here).*|api[_ -]?key)$"
 )
 
 _EMAIL = re.compile(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+")

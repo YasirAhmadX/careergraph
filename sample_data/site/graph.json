@@ -1,0 +1,430 @@
+{
+ "name": "Maya Fernandes",
+ "entities": [
+  {
+   "id": "person:maya-fernandes",
+   "type": "Person",
+   "name": "Maya Fernandes",
+   "description": "I forecast demand and predict tides.",
+   "links": [
+    {
+     "label": "GitHub",
+     "url": "https://github.com/example"
+    }
+   ],
+   "aliases": [],
+   "entry": "",
+   "when": "",
+   "community": ""
+  },
+  {
+   "id": "job:northwind-clinics-exp-1",
+   "type": "Job",
+   "name": "Northwind Clinics, Data Intern (2025)",
+   "description": "Built a demand forecast that cut waiting time by 12%.",
+   "links": [],
+   "aliases": [],
+   "entry": "EXP-1",
+   "when": "Jan 2025 – Jun 2025",
+   "community": ""
+  },
+  {
+   "id": "organization:northwind-clinics",
+   "type": "Organization",
+   "name": "Northwind Clinics",
+   "description": "",
+   "links": [],
+   "aliases": [],
+   "entry": "",
+   "when": "",
+   "community": ""
+  },
+  {
+   "id": "skill:python",
+   "type": "Skill",
+   "name": "Python",
+   "description": "",
+   "links": [],
+   "aliases": [],
+   "entry": "",
+   "when": "",
+   "community": ""
+  },
+  {
+   "id": "project:tidewatch",
+   "type": "Project",
+   "name": "TideWatch",
+   "description": "Predicts tides to within 4.1 cm.",
+   "links": [
+    {
+     "label": "Code",
+     "url": "https://github.com/example/tidewatch"
+    }
+   ],
+   "aliases": [],
+   "entry": "PRJ-1",
+   "when": "2024",
+   "team": "Pair project",
+   "community": "community:0"
+  },
+  {
+   "id": "skill:fastapi",
+   "type": "Skill",
+   "name": "FastAPI",
+   "description": "",
+   "links": [],
+   "aliases": [],
+   "entry": "",
+   "when": "",
+   "community": "community:0"
+  },
+  {
+   "id": "certification:cloud-basics",
+   "type": "Certification",
+   "name": "Cloud Basics",
+   "description": "Example Academy",
+   "links": [],
+   "aliases": [],
+   "entry": "",
+   "when": "2023",
+   "community": ""
+  },
+  {
+   "id": "slides:deck-tidewatch",
+   "type": "Slides",
+   "name": "TideWatch slides",
+   "description": "Slides from the project's final talk",
+   "links": [
+    {
+     "label": "Canva",
+     "url": "https://example.com/tidewatch"
+    }
+   ],
+   "aliases": [],
+   "entry": "",
+   "when": "",
+   "community": "community:0"
+  },
+  {
+   "id": "skill-area:backend",
+   "type": "Skill area",
+   "name": "Backend",
+   "description": "Skills listed under Backend.",
+   "links": [],
+   "aliases": [],
+   "entry": "",
+   "when": "",
+   "community": ""
+  },
+  {
+   "id": "skill:rest-apis",
+   "type": "Skill",
+   "name": "REST APIs",
+   "description": "",
+   "links": [],
+   "aliases": [],
+   "entry": "",
+   "when": "",
+   "community": "community:0"
+  }
+ ],
+ "relations": [
+  {
+   "from": "person:maya-fernandes",
+   "type": "WORKED_AS",
+   "to": "job:northwind-clinics-exp-1",
+   "evidence": [
+    "d3256d894d"
+   ],
+   "note": "Jan 2025 – Jun 2025"
+  },
+  {
+   "from": "job:northwind-clinics-exp-1",
+   "type": "AT",
+   "to": "organization:northwind-clinics",
+   "evidence": [
+    "d3256d894d"
+   ],
+   "note": ""
+  },
+  {
+   "from": "job:northwind-clinics-exp-1",
+   "type": "USES",
+   "to": "skill:python",
+   "evidence": [
+    "d3256d894d"
+   ],
+   "note": ""
+  },
+  {
+   "from": "person:maya-fernandes",
+   "type": "BUILT",
+   "to": "project:tidewatch",
+   "evidence": [
+    "e4d30651e4"
+   ],
+   "note": "Pair project"
+  },
+  {
+   "from": "project:tidewatch",
+   "type": "USES",
+   "to": "skill:python",
+   "evidence": [
+    "e5eb6f15de"
+   ],
+   "note": ""
+  },
+  {
+   "from": "project:tidewatch",
+   "type": "USES",
+   "to": "skill:fastapi",
+   "evidence": [
+    "e5eb6f15de"
+   ],
+   "note": ""
+  },
+  {
+   "from": "person:maya-fernandes",
+   "type": "EARNED",
+   "to": "certification:cloud-basics",
+   "evidence": [
+    "f766669d97"
+   ],
+   "note": "2023"
+  },
+  {
+   "from": "project:tidewatch",
+   "type": "PRESENTED_IN",
+   "to": "slides:deck-tidewatch",
+   "evidence": [
+    "x5ac7c7535a"
+   ],
+   "note": ""
+  },
+  {
+   "from": "person:maya-fernandes",
+   "type": "KNOWS",
+   "to": "skill-area:backend",
+   "evidence": [
+    "8a887f3b82"
+   ],
+   "note": ""
+  },
+  {
+   "from": "skill-area:backend",
+   "type": "INCLUDES",
+   "to": "skill:fastapi",
+   "evidence": [
+    "8a887f3b82"
+   ],
+   "note": ""
+  },
+  {
+   "from": "skill-area:backend",
+   "type": "INCLUDES",
+   "to": "skill:rest-apis",
+   "evidence": [
+    "8a887f3b82"
+   ],
+   "note": ""
+  },
+  {
+   "from": "skill:fastapi",
+   "type": "KIND_OF",
+   "to": "skill:rest-apis",
+   "evidence": [],
+   "note": ""
+  }
+ ],
+ "communities": [
+  {
+   "id": "community:0",
+   "name": "TideWatch and FastAPI",
+   "summary": "Work around TideWatch, FastAPI, REST APIs.",
+   "members": [
+    "project:tidewatch",
+    "skill:fastapi",
+    "skill:rest-apis",
+    "slides:deck-tidewatch"
+   ],
+   "evidence": [
+    "e5eb6f15de",
+    "8a887f3b82",
+    "x5ac7c7535a",
+    "x22908a470b",
+    "x3925275f5d"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "id": "d3256d894d",
+   "source": "profile",
+   "kind": "fact",
+   "title": "Data Intern at Northwind Clinics, Jan 2025 – Jun 2025",
+   "text": "Northwind Clinics | Jan 2025 - Jun 2025 | Data Intern | Pune",
+   "url": "",
+   "entry": "EXP-1",
+   "author": "owner",
+   "place": "Work Experience",
+   "about": [
+    "job:northwind-clinics-exp-1",
+    "organization:northwind-clinics",
+    "person:maya-fernandes",
+    "skill:python"
+   ]
+  },
+  {
+   "id": "3378fe1607",
+   "source": "profile",
+   "kind": "fact",
+   "title": "Data Intern at Northwind Clinics, Jan 2025 – Jun 2025",
+   "text": "Built a demand forecast that cut waiting time by 12%.",
+   "url": "",
+   "entry": "EXP-1",
+   "author": "owner",
+   "place": "Work Experience",
+   "about": [
+    "job:northwind-clinics-exp-1",
+    "person:maya-fernandes"
+   ]
+  },
+  {
+   "id": "e5eb6f15de",
+   "source": "profile",
+   "kind": "fact",
+   "title": "TideWatch",
+   "text": "TideWatch | Mar 2024 | Python, FastAPI | GitHub",
+   "url": "https://github.com/example/tidewatch",
+   "entry": "PRJ-1",
+   "author": "owner",
+   "place": "Projects",
+   "about": [
+    "project:tidewatch",
+    "skill:fastapi",
+    "skill:python"
+   ]
+  },
+  {
+   "id": "fc714f15ec",
+   "source": "profile",
+   "kind": "fact",
+   "title": "TideWatch",
+   "text": "Team of two with a teammate.",
+   "url": "",
+   "entry": "PRJ-1",
+   "author": "owner",
+   "place": "Projects",
+   "about": [
+    "project:tidewatch"
+   ]
+  },
+  {
+   "id": "e4d30651e4",
+   "source": "profile",
+   "kind": "fact",
+   "title": "TideWatch",
+   "text": "Predicts tides with an error of 4.1 cm (R^2 0.93).",
+   "url": "",
+   "entry": "PRJ-1",
+   "author": "owner",
+   "place": "Projects",
+   "about": [
+    "person:maya-fernandes",
+    "project:tidewatch"
+   ]
+  },
+  {
+   "id": "d1fef983c4",
+   "source": "profile",
+   "kind": "fact",
+   "title": "TideWatch",
+   "text": "Python, FastAPI, PostgreSQL",
+   "url": "",
+   "entry": "PRJ-1",
+   "author": "owner",
+   "place": "Projects",
+   "about": [
+    "project:tidewatch"
+   ]
+  },
+  {
+   "id": "8a887f3b82",
+   "source": "profile",
+   "kind": "fact",
+   "title": "Skills",
+   "text": "Backend | FastAPI, REST APIs",
+   "url": "",
+   "entry": "",
+   "author": "owner",
+   "place": "Skills",
+   "about": [
+    "person:maya-fernandes",
+    "skill-area:backend",
+    "skill:fastapi",
+    "skill:rest-apis"
+   ]
+  },
+  {
+   "id": "f766669d97",
+   "source": "profile",
+   "kind": "fact",
+   "title": "Certifications",
+   "text": "Cloud Basics - Example Academy 2023",
+   "url": "",
+   "entry": "",
+   "author": "owner",
+   "place": "Certifications",
+   "about": [
+    "certification:cloud-basics",
+    "person:maya-fernandes"
+   ]
+  },
+  {
+   "id": "x5ac7c7535a",
+   "source": "deck:tidewatch",
+   "kind": "slide",
+   "title": "TideWatch slides",
+   "text": "TideWatch\nHarbour crews plan around tide tables that ignore wind and air pressure.\nThe tables can be wrong by more than 20 cm.",
+   "url": "https://example.com/tidewatch#1",
+   "entry": "PRJ-1",
+   "author": "team",
+   "place": "slide 1",
+   "about": [
+    "project:tidewatch",
+    "slides:deck-tidewatch"
+   ]
+  },
+  {
+   "id": "x22908a470b",
+   "source": "deck:tidewatch",
+   "kind": "slide",
+   "title": "TideWatch slides",
+   "text": "How it works\nA small model learns the gap between the tide table and the harbour gauge.\nWind and air pressure are its inputs. FastAPI serves the forecast.",
+   "url": "https://example.com/tidewatch#2",
+   "entry": "PRJ-1",
+   "author": "team",
+   "place": "slide 2",
+   "about": [
+    "project:tidewatch",
+    "slides:deck-tidewatch"
+   ]
+  },
+  {
+   "id": "x3925275f5d",
+   "source": "deck:tidewatch",
+   "kind": "slide",
+   "title": "TideWatch slides",
+   "text": "First results\na teammate collected the gauge data by hand for six weeks.",
+   "url": "https://example.com/tidewatch#3",
+   "entry": "PRJ-1",
+   "author": "team",
+   "place": "slide 3",
+   "about": [
+    "project:tidewatch",
+    "slides:deck-tidewatch"
+   ]
+  }
+ ],
+ "version": "5d818b0ac82e"
+}

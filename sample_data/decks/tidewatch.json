@@ -1,0 +1,14 @@
+[
+ {
+  "slide": 1,
+  "text": "TideWatch\nHarbour crews plan around tide tables that ignore wind and air pressure.\nThe tables can be wrong by more than 20 cm."
+ },
+ {
+  "slide": 2,
+  "text": "How it works\nA small model learns the gap between the tide table and the harbour gauge.\nWind and air pressure are its inputs. FastAPI serves the forecast."
+ },
+ {
+  "slide": 3,
+  "text": "First results\nEarly runs were off by 9.9 cm.\nDev Okafor collected the gauge data by hand for six weeks."
+ }
+]

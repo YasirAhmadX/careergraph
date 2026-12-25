@@ -1,25 +1,39 @@
 ---
 import Page from "../layouts/Page.astro";
 import { content, facts, firstName } from "../lib/data";
+import { counts } from "../lib/graph";
 const live = Boolean(import.meta.env.PUBLIC_API_URL);
+const steps = [
+  ["Guard", "Reads the question first. It turns away tricks, private matters and anything that isn't about this portfolio."],
+  ["Graph agent", "Searches the graph, opens what it finds and follows the links. It writes down claims, each with a quote from its source."],
+  ["Editor", "Compares each claim with its source and drops any that says more. Then it writes the answer, takes out private details and suggests what to ask next."],
+];
 ---
 <Page title="How this site answers" description="Where the answers come from and what the site will not do.">
   <article class="wrap how">
     <h1>How this site answers</h1>
-    <p class="lead">Every claim here comes from a list of {facts.length} facts that {firstName} approved.</p>
-    <section class="split"><h2>Where facts come from</h2><div>
-      <p>{firstName} keeps one master profile. A program splits it into single facts, removes private details, and holds back any figure that isn't confirmed. {firstName} then approves what's left.</p>
-      <p>If a fact changes, its approval ends and it disappears from the site until it's approved again.</p>
+    <p class="lead">Behind this site is a graph of {firstName}'s work: {counts.nodes} things, {counts.links} links between them and {counts.evidence} texts that back them up.</p>
+    <section class="split"><h2>What's in the graph</h2><div>
+      <p>It starts from {facts.length} facts that {firstName} approved. {counts.repositories > 0 && `${counts.repositories} public GitHub repositories, demo videos and slides add detail, such as how something was built. `}A program connects them: which project uses which skill, what a model was trained on, who a job was for.</p>
+      <p>Every link keeps the text it came from. A link without a matching quote isn't added.</p>
+      <p><a class="button quiet" href="/graph/">Explore the graph</a></p>
     </div></section>
     <section class="split"><h2>How a question is answered</h2><div>
-      <p>{!live && "No AI model runs here yet. "}Common questions have prepared answers. Others are looked up by project, by skill, or by searching the facts.{live && " Other questions go to a language model (Google's Gemini), which gets the closest facts and nothing else. A program then checks its reply: every sentence must quote a fact, and every number and name must be in that fact. Sentences that fail are removed."}</p>
-      <p>Each sentence carries a number. Click it to read the fact behind it and open its source.</p>
+      {live ? (
+        <>
+          <p>Three AI agents share the work. All of them use Google's Gemini.</p>
+          <ol class="steps">{steps.map(([name, text]) => <li><strong>{name}</strong> {text}</li>)}</ol>
+          <p>In between, a program checks every sentence. The quote must be in the source, and so must every number and name. A sentence that fails is removed.</p>
+        </>
+      ) : <p>No AI model runs here yet. Common questions have prepared answers. Others are looked up by project, by skill, or by searching the facts.</p>}
+      <p>Each sentence carries a number. Click it to read the text behind it and open its source.</p>
     </div></section>
     <section class="split"><h2>What it won't do</h2><div>
-      <p>It won't guess. If no fact fits, it says so. Teammates are credited but not named, and shared projects state who did what.</p>
+      <p>It won't guess. If nothing in the graph fits, it says so. Teammates are credited but not named, and shared projects state who did what.</p>
+      {live && <p>AI can still misread a source, so check the source before you rely on an answer.</p>}
     </div></section>
     <section class="split"><h2>Your privacy</h2><div>
-      <p>{live ? "Questions without a prepared answer are sent to Google's Gemini, and Google may use them to improve its products, so please don't include private details. Email addresses and phone numbers are removed first. The site keeps the answer but not your question or your address." : "Your questions are answered inside your browser and aren't sent anywhere."} A job description you paste always stays in your browser.{content.person.formEndpoint && " The contact form sends your message through Formspree."}</p>
+      <p>{live ? "Your questions are sent to Google's Gemini, and Google may use them to improve its products, so please don't include private details. Email addresses and phone numbers are removed first. The site keeps the answer but not your question or your address." : "Your questions are answered inside your browser and aren't sent anywhere."} A job description you paste under Match a job always stays in your browser.{content.person.formEndpoint && " The contact form sends your message through Formspree."}</p>
     </div></section>
     <p><a class="button" href="/chat/">Ask a question</a></p>
   </article>
@@ -28,5 +42,6 @@ const live = Boolean(import.meta.env.PUBLIC_API_URL);
   .how { padding-block: clamp(2rem, 5vw, 4rem); display: grid; gap: 2.4rem; }
   .lead { font-size: 1.35rem; line-height: 1.45; max-width: 42ch; }
   .how h2 { font-size: 1.5rem; }
+  .steps { display: grid; gap: 0.7rem; margin: 0; padding-left: 1.3rem; list-style: decimal; }
   .how section div { display: grid; gap: 0.9rem; }
 </style>

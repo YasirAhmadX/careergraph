@@ -1,10 +1,10 @@
 # CareerGraph: plan
 
-Status: revision 4. The product is a public portfolio site that answers visitors'
-questions with evidence. The site is built, with quick answers in the browser and live
-answers from Gemini over the approved facts. Next: public repositories as sources, then
-the 100-question evaluation. The owner's private resume tools come last.
-Prices and limits were checked on 25 December 2026.
+Status: revision 5. The product is a public portfolio site. Its engine is a knowledge
+graph of the owner's work in Neo4j, and three Gemini agents answer visitors' questions
+from it. The graph, the agents, the 3D view and the site are built. Next: the
+100-question evaluation, then hosting. The owner's private resume tools come last.
+Prices and limits were checked on 25 and 26 December 2026.
 
 ## 1. Goals
 
@@ -20,7 +20,7 @@ Prices and limits were checked on 25 December 2026.
 | Constraint | Effect on the design |
 |---|---|
 | Dual-core laptop, 8 GB RAM, no GPU | Language models and embeddings run through APIs. No PyTorch, one heavy job at a time |
-| No Docker on the development machine | Postgres runs from a portable install; Docker Compose is tested in CI |
+| No Docker on the development machine | Neo4j runs from a portable folder; Docker Compose is tested in CI |
 | Real data is private | It lives outside the repository, which has a fictional person only. The live site gets a reviewed public subset |
 | GitHub Pages serves static files only | The site stays there. The API runs on a separate free host |
 
@@ -29,60 +29,72 @@ Prices and limits were checked on 25 December 2026.
 ```mermaid
 flowchart LR
     subgraph Sources
-        P[Profile .tex]
-        G[GitHub repos]
-        H[Hugging Face]
-        D[Chosen PDFs]
+        P[Approved profile facts]
+        G[GitHub repositories]
+        Y[YouTube videos]
+        D[Slide decks]
+        R[Resume]
     end
     Sources --> S[Secret and personal data gate]
-    S --> C[Parsers and chunker]
-    C --> DB[(Postgres + pgvector)]
-    DB --> R[Hybrid search + rerank]
-    DB --> K[Graph retrieval]
-    R --> A[Answer + citation check]
-    K --> A
-    A --> API[FastAPI]
-    R --> L[LangGraph resume flow]
-    K --> L
-    L --> API
-    API --> W[Portfolio site]
-    API --> M[MCP server]
+    S --> X[Extraction with quote checks]
+    X --> DB[(Neo4j: graph, vectors, words)]
+    V[Visitor] --> A1[Guard]
+    A1 --> A2[Graph agent]
+    DB <--> A2
+    A2 --> C[Checks in code]
+    C --> A3[Editor]
+    A3 --> V
+    DB --> W[3D view on the site]
 ```
 
-### Ingestion
+### Sources
 
-- Repositories are fetched as blobless clones. That gives commit authors and
-  dates without downloading old file contents. Only current files are read.
-- Authorship is recorded per file: the owner's commits against everyone else's.
-  Forks count only the owner's own commits. Files the owner never touched are
-  stored as `other`, and can be cited as context but not as the owner's work.
-- The gate runs before anything is stored, embedded or sent to a model. A file
-  with a secret is skipped whole. The log records the path and the rule, never
-  the value. Phone numbers and email addresses are removed.
-- Parsers: a LaTeX parser for the profile's own macros, tree-sitter for code,
-  cell by cell for notebooks (large outputs dropped), headings for Markdown and
-  model cards, page by page for PDFs.
-- Content hashes decide what to process again. Unchanged chunks keep their
-  embeddings. Deleted files are removed.
+| Source | What is read | Link back |
+|---|---|---|
+| Approved facts | Every fact the owner approved | The project's page or public link |
+| GitHub | READMEs, code and notebooks, current files only, and only files the owner committed to | File and lines at a commit |
+| YouTube | Gemini watches the public video and notes what it shows, with times checked against its length | The video at that second |
+| Slides | Text of each slide | The deck |
+
+- The gate runs before anything is stored or sent to a model. A file with a secret is
+  skipped whole. The log records the path and the rule, never the value. Phone numbers,
+  email addresses and teammates' names are removed.
+- Forks and repositories without the owner's commits are left out. Folders with data are
+  skipped, because they describe what others collected.
+
+### Building the graph
+
+1. The approved facts give the frame: person, jobs, projects, skills, awards.
+2. Gemini reads each source and suggests nodes and links with a quote. Code refuses any
+   whose quote is not in the text, or whose type is not on the list.
+3. Different spellings of a thing become one node. A tool is linked to what it is a kind
+   of, so a question about Kubernetes also finds work on Azure's version of it.
+4. The Louvain method groups closely linked nodes into themes, and Gemini summarizes each.
+5. Every text gets a vector. A node's vector is the average of its texts' vectors.
+
+Gemini's replies and the vectors are cached by content, so a rebuild only pays for what
+changed.
 
 ### Answering
 
-1. Keyword search (Postgres full text) and vector search run side by side, and
-   reciprocal rank fusion merges them.
-2. A small cross-encoder reranks the top 30 and keeps about 8. It runs inside the
-   API as a small ONNX file, because a hosted reranker would use up another quota.
-3. The model returns claims, each with chunk IDs and an exact quote.
-4. Code, not a model, checks that every quote is in the cited chunk. Claims that
-   fail are dropped. If none survive, the answer is "no evidence found".
-5. If a source conflicts with the profile, both are returned, marked as a conflict.
+1. The **guard** decides whether to answer. Known attack patterns are caught by code,
+   the rest by Gemini. The first graph search runs at the same time, to save a second.
+2. **Search**: vector and word indexes find the closest nodes and texts. Their
+   neighbourhood, two links deep, is scored with personalized PageRank. The best texts
+   come from the best nodes.
+3. The **graph agent** gets those results and can search again, open a node, list nodes,
+   find a path between two nodes, or read the themes, for up to five turns. It submits
+   claims, each with quotes.
+4. **Code** checks every claim: quotes, numbers and names must be in the evidence. A
+   description alone does not prove who did the work, a listed skill is not experience,
+   team work is called team work, and a denial needs a source that says no. The agent gets one chance to repair what failed.
+5. The **editor** compares each claim with its evidence and drops any that says more. A
+   claim can quote its source and still add an ability it does not have. Then it writes
+   the answer. Every sentence is checked again, and one that fails
+   is replaced by the claim behind it. Private details are removed by code.
 
-Citation checks do not use one provider's citation feature, so every model is
-held to the same rule.
-
-Built so far: steps 1, 3 and 4 over the approved facts, without the reranker. A few
-hundred short facts do not need one, so it waits for the repositories, where its effect
-can be measured. Code also checks that every number and name in a claim is in its facts.
-The first model is `gemini-3.5-flash-lite`, because no Groq key is set up yet.
+If the service is down or over its limit, the site answers from prepared answers in the
+browser.
 
 ### Resume flow (LangGraph)
 
@@ -94,54 +106,36 @@ wrapper.
 
 ## 4. Data model
 
-| Table | Key columns |
+| Label | Holds |
 |---|---|
-| `source` | kind, uri, commit, licence, is_fork, upstream |
-| `document` | source_id, path, content_hash, authorship (owner / shared / other), owner_commits, total_commits |
-| `chunk` | document_id, text, start and end line, page, cell, symbol, commit, last_author, content_hash, `tsv` |
-| `embedding` | chunk_id, model, dimensions, vector |
-| `node` | type, canonical name, aliases, properties |
-| `edge` | from, to, type, evidence_chunk_id, confidence |
-| `claim` | text, status, subject node, value and unit |
-| `claim_evidence` | claim_id, chunk_id, supports or contradicts, quote |
-| `llm_call` | purpose, model, tokens, cost, latency, trace id |
-| `eval_run`, `eval_result` | commit, configuration, question id, scores |
+| `Entity` and its type | Person, Project, Job, Education, Organization, Skill, Skill area, Topic, Model, Dataset, Achievement, Certification, Event, Repository, Video, Slides |
+| `Evidence` | One text: source, kind, place, link, author (owner, team or shared), vector |
+| `Community` | A theme: name, summary, members |
+| `CachedAnswer` | An answer under a hash of its question. The question is not kept |
+| `Visit`, `ModelCall` | Today's counts per hashed visitor, and tokens and time per model call |
 
-Node types: Skill, Project, Job, Achievement, Repo, File, Model, Dataset, Metric,
-Claim, Evidence, Person. Edge types: USES, BUILT, LED, BACKED_BY, MEASURED_ON,
-CONTRADICTS, REPLACED_BY.
+Links between entities include `USES`, `BUILT`, `LED`, `WORKED_AS`, `AT`, `TRAINED_ON`,
+`COVERS`, `HAS_CODE`, `SHOWN_IN`, `ACHIEVED` and `KIND_OF`. Each lists the evidence that
+proves it. `Evidence` points to what it is about with `ABOUT`.
 
-Claim status:
-
-| Status | Rule |
-|---|---|
-| `confirmed` | The owner confirmed it in the profile |
-| `evidence_found` | A source the owner wrote supports it |
-| `unverified` | Listed, with no evidence found |
-| `retired` | Replaced. Never used in answers or resumes except to explain the change |
-
-The graph starts in Postgres with recursive queries. A move to Neo4j would need a
-measured query that Postgres handles badly.
+A figure the owner has replaced is never loaded, and lines that hold one are dropped from
+the sources. So a visitor cannot see an old result next to the current one.
 
 ## 5. Folder layout
 
 ```
 careergraph/
   src/careergraph/
-    ingest/      sources, gate, parsers, chunker, authorship
-    store/       schema, migrations, repositories
-    retrieve/    keyword, vector, fusion, rerank, graph
-    answer/      prompts, claim schema, citation check
-    graph/       extraction, skill merging, claim status
-    resume/      LangGraph nodes, checker, fonts
-    providers/   LLM and embedding interfaces and adapters
-    api/         FastAPI
-    mcp/         MCP server
-  site/          Astro and React: the portfolio and the CareerGraph pages
-  evals/         runner, metrics, sample question set
-  sample_data/   fictional person: profile, small repos, job description
+    ingest/      profile parser, privacy gate
+    sources/     repositories, videos and slides
+    graph/       names, extraction, build, Neo4j store, search
+    agents/      guard, graph agent, checks, editor, pipeline
+    api.py       web service, streams each step and the answer
+  site/          Astro and React: the portfolio, the chat and the 3D graph
+  sample_data/   fictional person
   tests/         unit and integration
   docs/
+  later: evals/, resume/, mcp/
 ```
 
 Private data (profile copy, clones, database, real questions, drafts) goes in a
@@ -150,75 +144,53 @@ also blocks secrets and a private word list.
 
 ## 6. Models
 
-Two interfaces, `LLMProvider` and `EmbeddingProvider`, chosen in configuration.
-API keys stay on the server and never reach the browser.
+Every question goes to Gemini. Keys stay on the server and never reach the browser.
 
-### Running application
+| Role | First choice | Steps in when it is busy |
+|---|---|---|
+| Guard and editor | `gemini-3.1-flash-lite` | `gemini-3.5-flash-lite` |
+| Graph agent, extraction | `gemini-3.5-flash-lite` | `gemini-3.1-flash-lite` |
+| Embeddings | `gemini-embedding-2`, 1,536 dimensions | Search by words and links |
 
-Cost per question assumes 6,000 input and 1,000 output tokens.
-
-| Role | Model | Price per 1M tokens | Per question |
-|---|---|---|---|
-| Answers, first choice | Groq `openai/gpt-oss-120b` | $0.33 in, $0.71 out | $0.003 |
-| Answers, fallback | Gemini `gemini-3.5-flash-lite` | $0.30 in, $2.50 out | $0.004 |
-| Embeddings | Gemini `gemini-embedding-2`, 1,536 dimensions | $0.20 in | Close to zero |
-
-- Groq has no embedding model in its list, so embeddings need the Gemini key.
-- 1,536 dimensions fits pgvector's standard index (limit 2,000). 768 is compared
-  on the test set, since it halves storage.
-- Changing the embedding model means embedding everything again, so the model name
-  is stored with every vector and mixed searches are refused.
+`gemini-3.6-flash` wrote the best answer in a trial but took 44 seconds, which is too
+long for a chat.
 
 ### Free limits
 
-Groq's free plan allows 10 requests a minute, 100 a day, 8,000 tokens a minute
-and 200,000 tokens a day for this model. At 7,000 tokens a question that is about
-one question a minute and **28 a day**. The response, in order: shorter context,
-cached answers to common questions, the Gemini fallback, then recorded answers.
-Groq's paid plan removes the problem for about $3 per 1,000 questions.
+- Embeddings: 1,000 texts a day. A question needs one. When they run out, search goes on
+  with words and links.
+- Generation: about 15 requests a minute per model. A question needs three to five, so
+  about six questions a minute across both models. Answers to repeated questions are
+  cached.
 
 ### Building and evaluation
 
-Graph extraction, sample data, test questions and answer judging are done with
-Claude in the development session, not through a paid API. Every generated file
-records the model and date. The running application never depends on it.
+Sample data, test questions and answer judging are done with Claude in the development
+session, not through a paid API. The running application never depends on it.
 
 ### Privacy
 
-- Groq does not keep inference data by default, and zero retention can be switched
-  on in its settings.
 - The Gemini key is on the free tier, where Google may use content to improve its
   products. Gemini therefore gets approved public text only.
-- Private text has no embedding. It is stored locally and found by keyword search.
-  Private results are weaker for questions worded differently from the source, and
-  the test set measures by how much.
-- Visitor questions are embedded by Gemini too. The site says so next to the box.
+- Visitor questions go to Gemini, without email addresses and phone numbers. The site
+  says so.
 
 Every profile item gets a level from `visibility.py`:
 
-| Level | Database | Gemini | Groq | Site |
-|---|---|---|---|---|
-| Public, after approval | Local and live | Yes | Yes | Yes |
-| Private | Local only | No | Only when the owner drafts a resume locally | No |
-| Never (secrets, contact details) | No | No | No | No |
+| Level | Graph | Gemini | Site |
+|---|---|---|---|
+| Public, after approval | Yes | Yes | Yes |
+| Private | No | No | No |
+| Never (secrets, contact details) | No | No | No |
 
 A figure that only an unconfirmed line supports is private everywhere, including in
 bullets that repeat it. The owner approves a generated sheet line by line, and an
 approval stops applying when the text changes.
 - Contact details and files with secrets never reach a model.
 
-### Estimated spend
+### Spend
 
-| Item | Estimate |
-|---|---|
-| Embeddings, about 1.6M tokens, embedded three times | $1.00 |
-| 8 development runs of 70 questions on Groq | $1.50 |
-| 2 comparison runs on Gemini | $0.60 |
-| Held-out runs, manual questions, 15 resume runs | $1.15 |
-| **Total to build** | **under $5** |
-
-These are estimates, not measurements. The provider layer logs token use and stops
-at a hard limit.
+Nothing so far: everything runs within free limits.
 
 ## 7. Evaluation
 
@@ -232,7 +204,7 @@ at a hard limit.
 - Claude writes the questions and also judges, which could hide shared mistakes.
   The owner reviews every expected answer, then marks 20 judged answers by hand.
   The agreement rate is published with the results.
-- Baseline and graph retrieval run on the same questions, with confidence
+- Plain search and graph search run on the same questions, with confidence
   intervals. Thirty questions can only show large differences, so small gains
   will be reported as inconclusive.
 - CI scores the fictional data set with recorded model replies and recorded
@@ -245,6 +217,7 @@ fast static pages, and React is used only where the page is interactive.
 
 | Page | Content |
 |---|---|
+| Graph | The whole knowledge graph in 3D. Search, filter by kind, open a theme or a node, and follow it to its sources |
 | Home | One screen: greeting, robot, question box, five quick buttons, colours that follow the pointer |
 | Chat | One question at a time, answered with text and cards: profile, projects, skills, jobs, contact. The question stays in the address after `#`, so Back works and it is never sent |
 | Work | Every project: role, team, results, and the evidence behind each claim |
@@ -253,14 +226,10 @@ fast static pages, and React is used only where the page is interactive.
 | Match a job | Paste a job description, see which requirements have evidence. It stays in the browser |
 | How this site answers | Where facts come from, limits and privacy |
 
-Answers come from three places, in this order:
-
-1. Prepared answers to common questions, each checked against the approved facts.
-2. Lookups: a named project, employer or skill, then a strict search of the facts.
-3. A language model limited to the approved facts, for everything else.
-
-The first two run in the visitor's browser, so the site works with no server. A list
-of questions with expected answers runs as a test.
+The agents answer every question. While they work, the chat shows which one is busy. An
+answer links to its sources and to the part of the graph it used. If the service cannot be
+reached, prepared answers and lookups in the browser take over, so the site works with no
+server. A list of questions with expected answers runs as a test for that backup.
 
 - Drafting a resume is owner-only and runs locally. Visitors can only match a job.
 - The chat-first idea comes from [toukoum/portfolio](https://github.com/toukoum/portfolio).
@@ -268,7 +237,6 @@ of questions with expected answers runs as a test.
   here is that every answer opens the file and line behind it.
 - The normal pages work without the chat, for recruiters in a hurry, search engines
   and times when the API is down.
-- If the API is down or over its limit, the browser answers alone, from steps 1 and 2.
 - Works on phones, with a keyboard and with reduced motion.
 
 ## 9. Hosting
@@ -277,11 +245,12 @@ of questions with expected answers runs as a test.
 |---|---|---|
 | Site | GitHub Pages, same address as today | Free |
 | API (FastAPI) | Vercel Hobby, personal use only | Free: 1M calls, 4 CPU-hours, 300 s per call |
-| Database | Neon Postgres with pgvector | Free: 1 GB, 100 compute hours a month, sleeps after 5 minutes idle |
-| Models | Groq and Gemini | Free limits, or about $3 per 1,000 questions |
+| Graph | Neo4j AuraDB Free | Free: 200,000 nodes and 400,000 links. This graph has under 1,000 nodes |
+| Models | Gemini | Free limits |
 
-AWS is not needed. The first question after a quiet period will be slower while
-the database wakes.
+AWS is not needed. AuraDB Free pauses a database after three days without use and may
+delete it 30 days later. A small scheduled request keeps it awake, and the graph can be
+loaded again from its file in a minute.
 
 Protection for a public endpoint: requests accepted only from the site, limits per
 visitor and per day, a length limit on input, a spending cap, and a switch that
@@ -298,9 +267,9 @@ the owner approved. The full profile, drafts and private documents stay local.
 | Unpublished papers or employer documents leak | Excluded from the public subset by default |
 | Teammates' work credited to the owner | Per-file authorship, checked in tests and by "who built this" questions |
 | Per-file authorship is coarse on shared files | Marked `shared`, and the answer says so |
-| Instructions hidden in READMEs, job descriptions or visitor questions | Text passed as data, no tools during answering, injection tests |
+| Instructions hidden in READMEs, videos or visitor questions | Guard agent, text passed as data, tools that only read the graph, checks in code, injection tests |
 | Visitors use up the quota or run up a bill | Limits, caching, fallback and a spending cap |
-| A provider changes a model or its limits | Two providers behind one interface, with settings in one file |
+| Gemini changes a model or its limits | A second model for each agent, with settings in one file, and the browser backup |
 | The laptop runs out of memory or disk | API models, small batches, data and tools on the drive with space |
 | Docker setup cannot be run locally | Tested in CI once pushing is approved. Until then, reported as untested |
 | The graph adds cost without better answers | Compared on the same questions and reported either way |

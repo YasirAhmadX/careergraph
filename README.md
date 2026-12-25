@@ -1,85 +1,115 @@
 # CareerGraph
 
-A chat-first portfolio site. Visitors ask about a person's projects, skills and
-experience, and it answers with text and cards. Every claim has a number. Click it to
-see the approved fact behind it and open its source. When nothing fits, the site says so
-instead of guessing.
+A portfolio that answers questions. Visitors ask about a person's projects, skills and
+experience, and AI agents answer from a knowledge graph. Every sentence has a number.
+Click it to read the text behind it and open its source: a line of code, a notebook, a
+moment in a video or a slide. The graph can also be explored in 3D.
 
-**Status:** the site works, with quick answers in the browser and live answers from a
-language model for other questions. Reading code repositories, the 100-question
-evaluation, the graph and the resume tools are not built yet. See
+**Status:** the graph, the agents, the 3D view and the site work. A 100-question
+evaluation, the resume tools and hosting are not done yet. See
 [docs/PLAN.md](docs/PLAN.md).
 
 The repository holds sample data for a fictional person. Real career data stays on the
 owner's machine and is never committed.
 
-## How facts reach the site
+## How it works
 
-1. `careergraph.review` splits a LaTeX profile into single facts, drops secrets and
-   contact details, holds back unconfirmed figures, and writes a sheet to approve.
-2. The owner reads the sheet and approves it.
-3. `careergraph.export facts` writes the approved facts. An approval ends when the
-   fact's text changes.
-   `--stated` adds facts the owner gave directly, such as when they can start.
-4. `careergraph.export check` fails if any sentence or figure in the site's copy has no
-   approved fact behind it.
+```mermaid
+flowchart LR
+    S[Checked profile, GitHub repositories,<br>YouTube videos, slides, resume] --> G[Secrets and contact<br>details removed]
+    G --> K[(Knowledge graph<br>Neo4j)]
+    Q[Question] --> A1[1. Guard]
+    A1 --> A2[2. Graph agent]
+    K <--> A2
+    A2 --> C[Checks in code]
+    C --> A3[3. Editor]
+    A3 --> R[Answer with sources]
+    K --> V[3D view]
+```
+
+**The graph.** Nodes are projects, jobs, skills, models, datasets, awards, repositories
+and videos. Links say how they relate, such as `USES`, `BUILT` or `TRAINED_ON`. Each link
+keeps the texts that prove it. The approved profile gives the frame. Gemini reads the
+sources and suggests more nodes and links, and code refuses any whose quote is not in the
+text. Closely linked nodes are grouped into themes, each with a summary.
+
+**Search (GraphRAG).** A question is matched by meaning and by words. The closest nodes
+are the start of a walk along the links (personalized PageRank), which finds related work
+that the words alone would miss. The texts behind the best nodes go to the graph agent.
+
+**The agents.** All three use Gemini.
+
+1. *Guard* turns away prompt injection, jailbreaks, private and unrelated questions. It
+   also makes a follow-up question complete.
+2. *Graph agent* searches the graph, opens nodes and follows paths, then submits claims.
+   Each claim quotes its evidence.
+3. *Editor* compares each claim with its evidence, drops any that says more, writes the
+   answer without personal details and suggests what to ask next.
+
+**Checks in code.** Models can be wrong, so code has the last word. A quote must be in its
+source, and so must every number and name in the sentence. A README alone does not prove
+who did the work. A skill that is only on a list is not described as experience. Team work
+is called team work. Email addresses, phone numbers and other people's names are removed.
+A sentence that fails is replaced or left out. The checks cannot catch every wrong
+wording, so answers are marked as written by AI and link to their sources.
 
 ## Run it
 
-Python 3.11 or later, no packages needed (put `src` on `PYTHONPATH`):
+You need Python 3.11, Node 22.18, [Neo4j](https://neo4j.com/deployment-center/) 2026.11
+(the free Community edition is enough) and a Gemini API key. Copy `.env.example`, fill it
+in and load it into the environment.
 
 ```
-python -m unittest discover -s tests
-python -m careergraph.review sample_data/profile.tex sample_data/visibility.toml review.md
-python -m careergraph.export check sample_data/site/content.json sample_data/site/facts.json
+pip install -e ".[api,build]"
+python -m careergraph.sources.collect sample_data/sources.toml sources.json --no-model
+python -m careergraph.graph.build sources.json sample_data/site/content.json sample_data/site/graph.json --cache cache --no-model
+python -m careergraph.graph.store sample_data/site/graph.json --cache cache
+uvicorn --factory careergraph.api:from_environment
 ```
 
-The site needs Node 22.18 or later:
+`--no-model` builds the graph from the approved facts alone. Without it, Gemini also reads
+the sources listed in `sources.toml`. Its replies are cached, so a second run only pays
+for what changed.
 
 ```
 cd site
 npm install
-npm test
-npm run build
+PUBLIC_API_URL=http://127.0.0.1:8000 npm run build
 npm run preview
 ```
 
-Set `SITE_DATA` to a folder with your own `content.json`, `facts.json` and
-`questions.json`. Files in its `public/` folder, such as an avatar or a resume, are copied
-into the site; name them in `person.avatar` and `person.resume`. Without an avatar, a small
-robot appears. `npm run dev` does not work if a folder in the path has `#` in its
-name; build and preview do.
+If the service is down or over its limit, the site answers from prepared answers in the
+browser and says so.
 
-## Live answers
+### Your own data
 
-Without this part the site still answers, from prepared answers and lookups. With it,
-questions that those do not fully cover go to `POST /ask`:
+Keep it outside this repository and set `SITE_DATA` to its folder.
 
-1. Postgres finds the closest facts, by word and by meaning, and merges the two lists.
-2. Gemini gets those facts and the question, and replies with claims. Each claim quotes
-   its facts.
-3. Code checks each claim. The quote must be in the fact, and so must every number and
-   name in the claim. A claim that fails is dropped. If none are left, the site says it
-   has no answer.
+1. `careergraph.review` splits a LaTeX profile into single facts, drops secrets and contact
+   details, holds back unconfirmed figures, and writes a sheet to approve.
+2. `careergraph.export facts` writes the facts you approved. An approval ends when the
+   fact's text changes.
+3. `careergraph.export check` fails if a sentence or figure in the site's own copy has no
+   approved fact behind it.
+4. List your repositories, videos and slides in `sources.toml`, as in the
+   [sample](sample_data/sources.toml). Only files you committed to are read.
 
-The checks catch invented numbers, names and quotes. They cannot catch every wrong
-wording, so each answer is marked as written by AI and links to its facts.
+Files in the folder's `public/` are copied into the site, such as an avatar or a resume.
+`npm run dev` does not work if a folder in the path has `#` in its name. Build and
+preview do.
 
-It needs Postgres with [pgvector](https://github.com/pgvector/pgvector) and a Gemini API
-key. Copy `.env.example`, fill it in, load it into the environment, then:
+On Gemini's free tier, Google may use what it receives. List public sources only.
+
+## Tests
 
 ```
-pip install ".[api]"
-python -m careergraph.store sample_data/site/content.json sample_data/site/facts.json
-uvicorn --factory careergraph.api:from_environment
+python -m unittest discover -s tests -t .
+cd site && npm test && npx astro check
 ```
 
-Build the site with `PUBLIC_API_URL` set to the service's address. Set
-`TEST_DATABASE_URL` to a database that may be wiped to run the service's tests. They use
-a stand-in model, so they need no key.
-
-On Gemini's free tier Google may use what it receives, so only approved public facts are
-loaded, and visitors' email addresses and phone numbers are removed first.
+The tests use stand-in models, so they need no key. Those for the database and the web
+service run when `TEST_NEO4J_URI` and `TEST_NEO4J_PASSWORD` point to a Neo4j that may be
+wiped.
 
 ## Licences
 

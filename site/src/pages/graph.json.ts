@@ -1,0 +1,3 @@
+import { graph } from "../lib/graph";
+
+export const GET = () => new Response(JSON.stringify(graph));

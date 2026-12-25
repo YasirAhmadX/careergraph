@@ -3,16 +3,22 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 
+from careergraph.graph.store import GraphStore
 from careergraph.providers import Gemini
 
 
 @dataclass(frozen=True)
 class Settings:
-    database_url: str = field(repr=False)
     gemini_key: str = field(repr=False)
-    answer_model: str = "gemini-3.5-flash-lite"
+    neo4j_uri: str = ""
+    neo4j_user: str = "neo4j"
+    neo4j_password: str = field(default="", repr=False)
+    # Each agent has its own first choice, so the free limits of several models add up.
+    guard_models: tuple[str, ...] = ("gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite")
+    graph_models: tuple[str, ...] = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite")
+    writer_models: tuple[str, ...] = ("gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite")
     embedding_model: str = "gemini-embedding-2"
     allowed_origins: tuple[str, ...] = ()
     visitor_limit: int = 30
@@ -24,22 +30,39 @@ class Settings:
 
     @classmethod
     def from_environment(cls) -> Settings:
-        env = os.environ
-        return cls(
-            database_url=env["DATABASE_URL"],
-            gemini_key=env["GEMINI_API_KEY"],
-            answer_model=env.get("ANSWER_MODEL", cls.answer_model),
-            embedding_model=env.get("EMBEDDING_MODEL", cls.embedding_model),
-            allowed_origins=tuple(filter(None, env.get("ALLOWED_ORIGINS", "").split(","))),
-            visitor_limit=int(env.get("VISITOR_LIMIT", cls.visitor_limit)),
-            daily_limit=int(env.get("DAILY_LIMIT", cls.daily_limit)),
-            live=env.get("LIVE_ANSWERS", "on") != "off",
-            behind_proxy=env.get("BEHIND_PROXY", "") == "yes",
-            salt=env.get("VISITOR_SALT", "") or os.urandom(16).hex(),
-        )
+        """GEMINI_KEY is spelled GEMINI_API_KEY and SALT is VISITOR_SALT. The rest use their own names."""
+        spelled = {"gemini_key": "GEMINI_API_KEY", "salt": "VISITOR_SALT", "live": "LIVE_ANSWERS"}
+        found: dict[str, object] = {}
+        for f in fields(cls):
+            value = os.environ.get(spelled.get(f.name, f.name.upper()), "")
+            if not value:
+                continue
+            if f.name.endswith(("_models", "_origins")):
+                found[f.name] = tuple(v.strip() for v in value.split(",") if v.strip())
+            elif f.name.endswith("_limit"):
+                found[f.name] = int(value)
+            elif f.name in ("live", "behind_proxy"):
+                found[f.name] = value.lower() in ("on", "yes", "true", "1")
+            else:
+                found[f.name] = value
+        found.setdefault("salt", os.urandom(16).hex())
+        return cls(**found)  # type: ignore[arg-type]
 
-    def llm(self) -> Gemini:
-        return Gemini(self.gemini_key, self.answer_model)
+    def store(self) -> GraphStore:
+        return GraphStore(self.neo4j_uri, self.neo4j_user, self.neo4j_password)
+
+    def guard(self) -> Gemini:
+        return Gemini(self.gemini_key, self.guard_models, 6, "minimal")
+
+    def graph_agent(self) -> Gemini:
+        return Gemini(self.gemini_key, self.graph_models)
+
+    def writer(self) -> Gemini:
+        return Gemini(self.gemini_key, self.writer_models, 8, "minimal")
+
+    def builder(self) -> Gemini:
+        """For building the graph, where a slow reply is fine."""
+        return Gemini(self.gemini_key, self.graph_models, 40)
 
     def embedder(self, timeout: float = 6.0) -> Gemini:
-        return Gemini(self.gemini_key, self.embedding_model, timeout)
+        return Gemini(self.gemini_key, (self.embedding_model,), timeout)

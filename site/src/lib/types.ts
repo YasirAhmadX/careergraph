@@ -1,3 +1,5 @@
+import type { Excerpt } from "./graph-types";
+
 /** A sentence and the approved facts behind it. */
 export interface Claim {
   text: string;
@@ -5,6 +7,7 @@ export interface Claim {
   title?: string;
   year?: string;
   plain?: boolean;
+  bullet?: boolean;
 }
 
 export interface Result {
@@ -120,8 +123,14 @@ export interface SiteData {
 export interface Answer {
   /** Which prepared answer was used. */
   topic?: string;
-  /** written: prepared copy. skill: looked up. search: nearest facts. live: from the API. */
-  kind: "written" | "project" | "skill" | "search" | "live" | "none";
+  /** live: from the agents. guarded: refused by the guard. The others come from the browser: prepared copy, a lookup or the nearest facts. */
+  kind: "live" | "guarded" | "written" | "project" | "skill" | "search" | "none";
+  /** For live answers: the evidence by id, the graph nodes behind it, and what the graph agent did. */
+  sources?: Record<string, Excerpt>;
+  nodes?: string[];
+  steps?: string[];
+  /** The agents were not available, so the browser answered. */
+  backup?: boolean;
   text: Claim[];
   projects: string[];
   jobs: string[];

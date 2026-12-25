@@ -1,32 +1,16 @@
-import { ArrowUp, ChevronRight, Ellipsis, X } from "lucide-react";
+import { ArrowUp, ChevronRight, Ellipsis, Share2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type SubmitEvent } from "react";
+import { askAgents, live, type Step } from "../lib/ask";
 import { Engine } from "../lib/engine.ts";
+import { sources } from "../lib/sources";
 import type { Answer, Claim, Content, Job, Quick, SiteData } from "../lib/types";
 import Avatar from "./Avatar";
 import ContactForm from "./ContactForm";
 import { ICONS, askLink } from "./icons";
 import ProjectCards from "./ProjectCards";
 
-const API = import.meta.env.PUBLIC_API_URL;
-
-/** Ask the server. Any problem means the browser answers instead. */
-async function askServer(question: string, earlier: string): Promise<Answer | undefined> {
-  if (!API) return undefined;
-  try {
-    const reply = await fetch(`${API}/ask`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, earlier }),
-      signal: AbortSignal.timeout(15_000),
-    });
-    return reply.ok ? ((await reply.json()) as Answer) : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 /** The question lives after the # in the address, so Back works and it is never sent anywhere. */
-const asked = () => decodeURIComponent(location.hash.match(/^#q=(.*)$/)?.[1] ?? "").slice(0, 300);
+const asked = () => decodeURIComponent(location.hash.match(/^#q=(.*)$/)?.[1] ?? "").slice(0, 600);
 const ask = (question: string) => {
   location.hash = askLink(question).split("#")[1] ?? "";
 };
@@ -101,6 +85,52 @@ function Contact({ content }: { content: Content }) {
   );
 }
 
+/** Text with **names** in bold. */
+const rich = (text: string) => text.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part));
+
+const AGENTS: [Step["agent"], string][] = [["guard", "Guard"], ["graph", "Graph agent"], ["writer", "Editor"]];
+
+/** The three agents at work. */
+function Working({ steps }: { steps: Step[] }) {
+  const now = steps.at(-1)?.agent ?? "guard";
+  const at = AGENTS.findIndex(([agent]) => agent === now);
+  return (
+    <ol className="agents" aria-label="Working on it">
+      {AGENTS.map(([agent, name], i) => (
+        <li key={agent} className={i < at ? "done" : i === at ? "now" : ""}>
+          <b>{name}</b>
+          <span>{steps.findLast((s) => s.agent === agent)?.note ?? (i === 0 ? "Checking the question" : "")}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** How a live answer was made, and the way to see it in the graph. */
+function Made({ answer }: { answer: Answer }) {
+  const count = Object.keys(answer.sources ?? {}).length;
+  return (
+    <div className="made">
+      <details>
+        <summary>Checked against {count} {count === 1 ? "source" : "sources"} in CareerGraph</summary>
+        <ol>
+          <li>The guard let the question through.</li>
+          <li>The graph agent searched CareerGraph.</li>
+          {(answer.steps ?? []).map((s) => <li key={s}>{s}.</li>)}
+          <li>Code matched every sentence to its source.</li>
+          <li>The editor removed personal details and wrote the reply.</li>
+        </ol>
+      </details>
+      {answer.nodes && answer.nodes.length > 0 && (
+        <a href={`/graph/#set=${encodeURIComponent(answer.nodes.join(","))}`}><Share2 size={15} />See it in the graph</a>
+      )}
+    </div>
+  );
+}
+
+/** Cards that go with a well-known question, such as the profile for "Who are you?". */
+const CARDS = ["me", "skills", "recognition", "education", "certifications", "contact", "work", "match", "how", "profiles", "resume"] as const;
+
 function Reply({ answer, content, engine }: { answer: Answer; content: Content; engine: Engine }) {
   const projects = answer.projects.flatMap((id) => content.projects.find((p) => p.id === id) ?? []);
   const jobs = answer.jobs.flatMap((id) => content.experience.find((j) => j.id === id) ?? []);
@@ -109,18 +139,19 @@ function Reply({ answer, content, engine }: { answer: Answer; content: Content; 
   return (
     <>
       <div className="says">
-        {answer.kind === "none" && <p>I don't have anything about that here, so I won't guess. Send me a message and I'll answer it myself.</p>}
+        {answer.backup && <p className="soft">The AI agents aren't available right now, so this is a prepared answer.</p>}
+        {answer.kind === "none" && answer.text.length === 0 && <p>I don't have anything about that here, so I won't guess. Send me a message and I'll answer it myself.</p>}
         {answer.kind === "search" && <p>Nothing here answers that directly. The closest facts are:</p>}
         {answer.text.map((claim, i) => (
-          <p key={i} style={{ "--i": i } as React.CSSProperties}>
-            {claim.text}
+          <p key={i} className={claim.bullet ? "bullet" : undefined} style={{ "--i": i } as React.CSSProperties}>
+            {rich(claim.text)}
             {claim.facts.length > 0 && (
               <button type="button" className="cite" data-facts={claim.facts.join(",")} aria-label={`Show the evidence: ${claim.text}`}>{++n}</button>
             )}
           </p>
         ))}
       </div>
-      {answer.kind === "live" && <p className="source">Written by AI from my approved facts. Click a number to check it.</p>}
+      {answer.kind === "live" && <Made answer={answer} />}
       {answer.me && <Profile content={content} />}
       {projects.length > 0 && <ProjectCards projects={projects} />}
       {jobs.length > 0 && <Jobs jobs={jobs} />}
@@ -167,6 +198,7 @@ export default function Chat({ quick, groups, avatar }: { quick: Quick[]; groups
   const latest = useRef("");
   const earlier = useRef("");
   const [answer, setAnswer] = useState<Answer>();
+  const [steps, setSteps] = useState<Step[]>([]);
   const [talking, setTalking] = useState(false);
   const [failed, setFailed] = useState(false);
   const [text, setText] = useState("");
@@ -181,6 +213,7 @@ export default function Chat({ quick, groups, avatar }: { quick: Quick[]; groups
       latest.current = next;
       setQuestion(next);
       setAnswer(undefined);
+      setSteps([]);
       more.current?.close();
       scrollTo({ top: 0, behavior: "instant" });
     };
@@ -191,26 +224,29 @@ export default function Chat({ quick, groups, avatar }: { quick: Quick[]; groups
 
   useEffect(() => {
     if (!engine || !question) return undefined;
-    let current = true;
+    const stop = new AbortController();
     let quiet = 0;
     const local = engine.answer(question);
     const show = (a: Answer) => {
-      if (!current) return;
+      if (stop.signal.aborted) return;
       setAnswer(a);
       setTalking(true);
       const length = a.text.reduce((sum, c) => sum + c.text.length, 60);
       quiet = window.setTimeout(() => setTalking(false), Math.min(4000, length * 14));
     };
-    // The language model is only for questions that the quick answer does not cover.
-    if (!API || engine.settles(question, local)) show(local);
+    // Gemini's agents answer every question. The browser only steps in when they can't be reached.
+    if (!live) show(local);
     else {
-      void askServer(question, earlier.current).then((live) => {
-        const useful = live && (live.kind !== "none" || local.kind === "search");
-        show(useful ? { ...live, next: live.next.length > 0 ? live.next : engine.starters } : local);
+      void askAgents(question, earlier.current, (step) => setSteps((now) => [...now, step]), stop.signal).then((reply) => {
+        if (!reply) return show({ ...local, backup: true });
+        for (const [id, source] of Object.entries(reply.sources ?? {})) sources.set(id, source);
+        const known = reply.kind === "live" && engine.settles(question, local);
+        const cards = known ? Object.fromEntries(CARDS.filter((c) => local[c]).map((c) => [c, true])) : {};
+        return show({ ...cards, ...reply, next: reply.next.length > 0 ? reply.next : engine.starters });
       });
     }
     return () => {
-      current = false;
+      stop.abort();
       clearTimeout(quiet);
       setTalking(false);
     };
@@ -230,7 +266,7 @@ export default function Chat({ quick, groups, avatar }: { quick: Quick[]; groups
       <div className="reply" aria-live="polite">
         {!question && <Suggestions groups={groups} />}
         {question && failed && <p>The answers didn't load. Check your connection and reload the page.</p>}
-        {question && !answer && !failed && <p className="dots" aria-label="Loading"><i /><i /><i /></p>}
+        {question && !answer && !failed && (live ? <Working steps={steps} /> : <p className="dots" aria-label="Loading"><i /><i /><i /></p>)}
         {data && engine && answer && <Reply key={question} answer={answer} content={data.content} engine={engine} />}
       </div>
       <div className="dock">
@@ -243,10 +279,10 @@ export default function Chat({ quick, groups, avatar }: { quick: Quick[]; groups
         </nav>
         <form className="ask" onSubmit={submit}>
           <label className="hidden-label" htmlFor="question">Your question</label>
-          <input id="question" value={text} onChange={(e) => setText(e.target.value)} maxLength={300} autoComplete="off" placeholder="Ask me anything…" />
+          <input id="question" value={text} onChange={(e) => setText(e.target.value)} maxLength={600} autoComplete="off" placeholder="Ask me anything…" />
           <button disabled={!text.trim()} aria-label="Ask"><ArrowUp size={20} /></button>
         </form>
-        {API && <p className="notice">Some questions go to Google's Gemini. Please don't include private details.</p>}
+        {live && <p className="notice">Google's Gemini answers. Please don't include private details.</p>}
       </div>
       <dialog className="more" ref={more} onClick={(e) => e.target === more.current && more.current.close()} aria-labelledby="more-title">
         <div>
