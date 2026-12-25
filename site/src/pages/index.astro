@@ -5,13 +5,13 @@ import { ICONS, askLink } from "../components/icons";
 import Page from "../layouts/Page.astro";
 import { content, firstName } from "../lib/data";
 import "../styles/stage.css";
-const { avatar, available, resume } = content.person;
+const { avatar, drawing, available, resume } = content.person;
 ---
 <Page stage>
   <div class="hello">
     <div class="ghost" aria-hidden="true">{firstName}</div>
     <h1><span>Hey, I'm {firstName} 👋</span> AI Portfolio</h1>
-    <a class="face" href="/chat/" aria-label="Open the chat"><Avatar src={avatar} /></a>
+    <a class="face" href="/chat/" aria-label="Open the chat"><Avatar src={avatar} drawing={drawing} /></a>
     <form class="ask" data-ask action="/chat/">
       <label class="hidden-label" for="question">Your question</label>
       <input id="question" autocomplete="off" maxlength="300" placeholder="Ask me anything…" />

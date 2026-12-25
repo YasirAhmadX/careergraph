@@ -20,7 +20,7 @@ function Profile({ content }: { content: Content }) {
   const lines = [content.education[0]?.title, now && `${now.title.split(",")[0]}, ${now.org}`].filter(Boolean);
   return (
     <section className="profile">
-      <Avatar src={content.person.avatar} />
+      <Avatar src={content.person.avatar} drawing={content.person.drawing} />
       <div>
         <h2>{content.person.name}</h2>
         <p className="soft">{content.person.role}</p>
@@ -192,7 +192,7 @@ function Suggestions({ groups }: { groups: Content["groups"] }) {
   );
 }
 
-export default function Chat({ quick, groups, avatar }: { quick: Quick[]; groups: Content["groups"]; avatar: string | undefined }) {
+export default function Chat({ quick, groups, person }: { quick: Quick[]; groups: Content["groups"]; person: Pick<Content["person"], "avatar" | "drawing"> }) {
   const [data, setData] = useState<SiteData>();
   const [question, setQuestion] = useState("");
   const latest = useRef("");
@@ -261,7 +261,7 @@ export default function Chat({ quick, groups, avatar }: { quick: Quick[]; groups
 
   return (
     <div className="chat">
-      <div className={`face${question ? " small" : ""}`}><Avatar src={avatar} talking={talking} /></div>
+      <div className={`face${question ? " small" : ""}`}><Avatar src={person.avatar} drawing={person.drawing} talking={talking} /></div>
       <h1 className={question ? "question" : ""}>{question || "What would you like to know?"}</h1>
       <div className="reply" aria-live="polite">
         {!question && <Suggestions groups={groups} />}

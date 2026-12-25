@@ -97,6 +97,8 @@ export interface Content {
     formEndpoint?: string;
     /** Files in the data folder's public/ directory. Without an avatar, the robot appears. */
     avatar?: string;
+    /** The avatar's own markup when it is an SVG. Added at build time. */
+    drawing?: string;
     resume?: string;
     available?: Claim;
   };

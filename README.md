@@ -95,6 +95,8 @@ Keep it outside this repository and set `SITE_DATA` to its folder.
    [sample](sample_data/sources.toml). Only files you committed to are read.
 
 Files in the folder's `public/` are copied into the site, such as an avatar or a resume.
+An SVG avatar moves if its parts have the classes `head`, `eyes`, `lids`, `smile` and `mouth`,
+and the drawing itself has the class `portrait`.
 `npm run dev` does not work if a folder in the path has `#` in its name. Build and
 preview do.
 
