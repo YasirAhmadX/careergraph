@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "fastapi",
+  "regions": ["sin1"],
+  "functions": {
+    "server.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{site/**,tests/**,docs/**,sample_data/**}"
+    }
+  },
+  "crons": [{ "path": "/wake", "schedule": "0 3 * * *" }]
+}

@@ -61,7 +61,7 @@ You need Python 3.11, Node 22.18, [Neo4j](https://neo4j.com/deployment-center/) 
 in and load it into the environment.
 
 ```
-pip install -e ".[api,build]"
+pip install -e ".[serve,build]"
 python -m careergraph.sources.collect sample_data/sources.toml sources.json --no-model
 python -m careergraph.graph.build sources.json sample_data/site/content.json sample_data/site/graph.json --cache cache --no-model
 python -m careergraph.graph.store sample_data/site/graph.json --cache cache
@@ -92,7 +92,7 @@ Keep it outside this repository and set `SITE_DATA` to its folder.
    fact's text changes.
 3. `careergraph.export check` fails if a sentence or figure in the site's own copy has no
    approved fact behind it.
-4. List your repositories, videos and slides in `sources.toml`, as in the
+4. List your repositories, videos, slides and private notes in `sources.toml`, as in the
    [sample](sample_data/sources.toml). Only files you committed to are read.
 
 Files in the folder's `public/` are copied into the site, such as an avatar or a resume.
@@ -101,8 +101,12 @@ and the drawing itself has the class `portrait`. Add `cutout` to show it without
 `npm run dev` does not work if a folder in the path has `#` in its name. Build and
 preview do.
 
-On Gemini's free tier, Google may use what it receives. List public sources only. Groq is
+On Gemini's free tier, Google may use what it receives. List only what you would publish. Groq is
 only asked visitors' questions, with the evidence found for them.
+
+## Put it online
+
+[docs/DEPLOY.md](docs/DEPLOY.md) has the steps for GitHub Pages, Vercel and Neo4j AuraDB, all free.
 
 ## Tests
 

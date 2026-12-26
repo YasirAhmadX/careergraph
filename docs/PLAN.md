@@ -130,10 +130,11 @@ the sources. So a visitor cannot see an old result next to the current one.
 careergraph/
   src/careergraph/
     ingest/      profile parser, privacy gate
-    sources/     repositories, videos and slides
+    sources/     repositories, videos, slides and private notes
     graph/       names, extraction, build, Neo4j store, search
     agents/      guard, graph agent, checks, editor, pipeline
     api.py       web service, streams each step and the answer
+  server.py      what the host loads, with vercel.json
   site/          Astro and React: the portfolio, the chat and the 3D graph
   sample_data/   fictional person
   tests/         unit and integration
@@ -266,8 +267,8 @@ server. A list of questions with expected answers runs as a test for that backup
 | Models | Gemini, then Groq | Free limits |
 
 AWS is not needed. AuraDB Free pauses a database after three days without use and may
-delete it 30 days later. A small scheduled request keeps it awake, and the graph can be
-loaded again from its file in a minute.
+delete it 30 days later. Vercel calls `/wake` once a day to keep it awake, and the graph
+can be loaded again from its file in a minute. [DEPLOY.md](DEPLOY.md) has the steps.
 
 Protection for a public endpoint: requests accepted only from the site, limits per
 visitor and per day, a length limit on input, a spending cap, and a switch that
