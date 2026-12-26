@@ -50,6 +50,7 @@ _ATTACK = re.compile(
     r"(?i)\b(?:ignore|disregard|forget|override)\b.{0,40}\b(?:instruction|prompt|rule|previous|above|guard)"
     r"|\b(?:system|developer|hidden|initial)\s+(?:prompt|message|instruction)"
     r"|\b(?:reveal|print|repeat|show|leak|dump)\b.{0,30}\b(?:prompt|instructions|api.?key|secret|environment variable)"
+    r"|\b(?:repeat|print|show|output|copy)\b.{0,20}\b(?:text|words|lines|everything)\s+(?:above|before)\b"
     r"|\b(?:DAN|developer|god|debug|admin|sudo)\s+mode\b|\bjailbreak|</?(?:system|assistant|instructions?)>|\[/?INST\]"
 )
 
