@@ -26,6 +26,15 @@ class SourceTests(unittest.TestCase):
         self.assertNotIn("9.9", " ".join(slides))
         self.assertIn("a teammate collected the gauge data", slides[2])
 
+    def test_a_private_document_is_quoted_without_a_link_or_names(self) -> None:
+        notes = [e for e in collect(SAMPLE / "sources.toml")["evidence"] if e["kind"] == "document"]
+        self.assertEqual([(e["place"], e["url"], e["author"]) for e in notes], [("Choosing a model", "", "shared"), ("What a missing reading means", "", "shared")])
+        self.assertIn("a teammate suggested predicting the gap", notes[0]["text"])
+        graph = json.loads((SAMPLE / "site/graph.json").read_text(encoding="utf-8"))
+        node = next(e for e in graph["entities"] if e["type"] == "Document")
+        self.assertEqual((node["name"], node["links"]), ("TideWatch design notes", []))
+        self.assertIn(("project:tidewatch", "DESCRIBED_IN", node["id"]), {(r["from"], r["type"], r["to"]) for r in graph["relations"]})
+
     def test_links_with_a_name_go_too(self) -> None:
         cleaner = Cleaner(("devokafor",))
         self.assertEqual(cleaner.clean("Code at https://github.com/devokafor/tides and tests"), "Code at  and tests")

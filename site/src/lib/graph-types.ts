@@ -51,20 +51,20 @@ export const GROUPS = {
   skill: "Skills",
   topic: "Topics, models and data",
   award: "Awards and certificates",
-  source: "Code, videos and slides",
+  source: "Code, videos and documents",
 } as const;
 export type Group = keyof typeof GROUPS;
 
 const OF: Record<string, Group> = {
   Person: "person", Project: "project", Job: "job", Education: "job", Organization: "job", Skill: "skill", "Skill area": "skill",
   Topic: "topic", Model: "topic", Dataset: "topic", Event: "award", Achievement: "award", Certification: "award",
-  Repository: "source", Video: "source", Slides: "source", Resume: "source",
+  Repository: "source", Video: "source", Slides: "source", Document: "source", Resume: "source",
 };
 export const groupOf = (type: string): Group => OF[type] ?? "topic";
 
 const WORDS: Record<string, [string, string]> = {
   USES: ["Uses", "Used in"], COVERS: ["Covers", "Covered by"], HAS_CODE: ["Code", "Code of"], SHOWN_IN: ["Video", "Video of"],
-  PRESENTED_IN: ["Slides", "Slides of"], TRAINED_ON: ["Trained on", "Used to train"], EARNED: ["Earned", "Earned by"], ACHIEVED: ["Awards", "Won by"],
+  PRESENTED_IN: ["Slides", "Slides of"], DESCRIBED_IN: ["Design notes", "Design notes of"], TRAINED_ON: ["Trained on", "Used to train"], EARNED: ["Earned", "Earned by"], ACHIEVED: ["Awards", "Won by"],
   AT: ["At", "Roles here"], WORKED_AS: ["Jobs", "Held by"], STUDIED_AT: ["Studied at", "Student"], BUILT: ["Built", "Built by"], PROPOSED: ["Proposed", "Proposed by"], LED: ["Led", "Led by"],
   PRESENTED_AT: ["Presented at", "Shown there"], MADE_FOR: ["Linked with", "Linked with"], INCLUDES: ["Includes", "Listed under"],
   KIND_OF: ["A kind of", "Includes"], KNOWS: ["Skill areas", "Known by"], MEMBER_OF: ["Member of", "Member"], HAS_RESUME: ["Resume", "Resume of"],

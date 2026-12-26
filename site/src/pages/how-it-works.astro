@@ -17,7 +17,7 @@ const steps = [
     <h1>How this site answers</h1>
     <p class="lead">Behind this site is a graph of {firstName}'s work: {counts.nodes} things, {counts.links} links between them and {counts.evidence} texts that back them up.</p>
     <section class="split"><h2>What's in the graph</h2><div>
-      <p>It starts from {approved} facts that {firstName} approved{read > 0 && ` and ${read} more that were read in public code and videos`}. {counts.repositories > 0 && `${counts.repositories} code repositories, demo videos and slides add detail, such as how something was built. `}A program connects them: which project uses which skill, what a model was trained on, who a job was for.</p>
+      <p>It starts from {approved} facts that {firstName} approved{read > 0 && ` and ${read} more that were read in code, videos and design notes`}. {counts.repositories > 0 && `${counts.repositories} code repositories, demo videos and slides add detail, such as how something was built. `}A program connects them: which project uses which skill, what a model was trained on, who a job was for.</p>
       <p>Every link keeps the text it came from. A link without a matching quote isn't added.</p>
       <p><a class="button quiet" href="/graph/">Explore the graph</a></p>
     </div></section>

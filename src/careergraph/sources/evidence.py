@@ -15,7 +15,7 @@ class Source:
     """Where evidence comes from, and which project or job it belongs to."""
 
     id: str
-    kind: str  # profile, repository, video, deck, resume
+    kind: str  # profile, repository, video, deck, document, resume
     name: str
     url: str
     entry: str = ""
@@ -27,7 +27,7 @@ class Source:
 class Evidence:
     id: str
     source: str
-    kind: str  # fact, readme, notebook, code, video, slide
+    kind: str  # fact, readme, notebook, code, video, slide, document
     title: str
     text: str
     url: str

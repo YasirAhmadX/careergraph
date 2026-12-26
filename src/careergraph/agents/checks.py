@@ -65,7 +65,7 @@ _DENIAL = re.compile(
 _NEGATIVE = re.compile(r"(?i)(?<!^)\b(?:not|never|no|none|nothing|neither|nor|cannot|unrelated)\b(?! only)|n['’]t\b")
 
 _PERSONAL = re.compile(r"\b(?:I|we|We|my team|My team)\b")
-# Kinds that show what the owner did. A README, a video or slides only describe the project.
+# Kinds that show what the owner did. A README, a video, slides or a document only describe the project.
 _OWN_WORK = ("fact", "graph", "repository", "code", "notebook")
 _INFLATED = re.compile(r"(?i)\b(?:expert(?:ise)?|proficien\w+|seasoned|mastered|years of experience|world-class|cutting-edge|state-of-the-art)\b")
 _PUFF = "extensive|strong|solid|proven|deep|broad|significant"

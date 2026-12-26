@@ -36,14 +36,14 @@ How to write the claims:
   starts with a verb, such as "Built the parser", is what {name} did personally: say "I built the parser". Evidence marked "by teammates" shows the team's work, never {name}'s own.
 - For "do you know X" or "have you used X", say where: "I used X in A and B". Prefer projects and jobs over the skill
   lists. When only a skill list has it, say "X is on my skills list".
-- "I" and "we" sentences need approved evidence, code or a node. A README, video or slide only describes the project,
+- "I" and "we" sentences need approved evidence, code or a node. A README, video, slide or document only describes the project,
   and may describe a dataset or a competition that others made. Without approved evidence write "The project uses ...".
 - When asked how two things relate, call find_path, then name what they share, such as a skill or a topic, and say how
   each of them uses it.
 - Commit counts only show commits: say "I made all 14 commits", never "I was the only developer".
 - When you are shown how {name} answers this question, answer the same way: 2 or 3 claims that restate and cite that
   evidence, in its order and at its length. Add nothing from elsewhere unless the QUESTION asks for more.
-- For how something works, use the code, README, slide and video evidence, and explain it simply.
+- For how something works, use the code, README, slide, document and video evidence, and explain it simply.
 - Before saying who did what, read every piece of evidence on that project. When teammates built some parts and
   {name} built others, say both.
 - When asked for the best, hardest or favourite, describe one the evidence supports well. Do not call it the best.
@@ -64,7 +64,7 @@ def _tool(name: str, description: str, required: list[str], /, **properties: Any
     return {"name": name, "description": description, "parametersJsonSchema": schema}
 
 
-TYPES = ["Project", "Job", "Achievement", "Certification", "Skill", "Topic", "Model", "Dataset", "Organization", "Repository", "Video", "Slides", "Education"]
+TYPES = ["Project", "Job", "Achievement", "Certification", "Skill", "Topic", "Model", "Dataset", "Organization", "Repository", "Video", "Slides", "Document", "Education"]
 SUBMIT = _tool(
     "submit_answer",
     "Hand in the answer. Call this last.",
@@ -111,7 +111,7 @@ TOOLS = [
 RELATION_WORDS = {
     ("USES", True): "uses", ("USES", False): "used in", ("COVERS", True): "covers", ("COVERS", False): "covered by",
     ("HAS_CODE", True): "code", ("HAS_CODE", False): "code of", ("SHOWN_IN", True): "video", ("SHOWN_IN", False): "video of",
-    ("PRESENTED_IN", True): "slides", ("PRESENTED_IN", False): "slides of", ("TRAINED_ON", True): "trained on",
+    ("PRESENTED_IN", True): "slides", ("PRESENTED_IN", False): "slides of", ("DESCRIBED_IN", True): "design notes", ("DESCRIBED_IN", False): "design notes of", ("TRAINED_ON", True): "trained on",
     ("TRAINED_ON", False): "used to train", ("EARNED", True): "earned", ("EARNED", False): "earned by", ("AT", True): "at",
     ("AT", False): "place of", ("PRESENTED_AT", True): "presented at", ("PRESENTED_AT", False): "where shown",
     ("MADE_FOR", True): "linked with", ("MADE_FOR", False): "linked with", ("INCLUDES", True): "includes", ("INCLUDES", False): "listed under",

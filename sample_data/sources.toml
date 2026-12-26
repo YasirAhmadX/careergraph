@@ -25,6 +25,14 @@ url = "https://example.com/tidewatch"
 text = "decks/tidewatch.json"
 about = "Slides from the project's final talk"
 
+# Design notes that are not public. Chosen passages are quoted, without a link.
+[[document]]
+id = "tidewatch-notes"
+entry = "PRJ-1"
+title = "TideWatch design notes"
+text = "decks/tidewatch-notes.json"
+about = "Notes on how the forecast is made"
+
 # A project that exists only as slides.
 [[deck]]
 id = "quayside"

@@ -135,6 +135,17 @@
    "community": ""
   },
   {
+   "id": "document:document-tidewatch-notes",
+   "type": "Document",
+   "name": "TideWatch design notes",
+   "description": "Notes on how the forecast is made",
+   "links": [],
+   "aliases": [],
+   "entry": "",
+   "when": "",
+   "community": "community:0"
+  },
+  {
    "id": "skill-area:backend",
    "type": "Skill area",
    "name": "Backend",
@@ -258,6 +269,15 @@
    "note": ""
   },
   {
+   "from": "project:tidewatch",
+   "type": "DESCRIBED_IN",
+   "to": "document:document-tidewatch-notes",
+   "evidence": [
+    "x729814f114"
+   ],
+   "note": ""
+  },
+  {
    "from": "person:maya-fernandes",
    "type": "KNOWS",
    "to": "skill-area:backend",
@@ -296,10 +316,11 @@
   {
    "id": "community:0",
    "name": "TideWatch and FastAPI",
-   "summary": "Work around TideWatch, FastAPI, REST APIs.",
+   "summary": "Work around TideWatch, FastAPI, TideWatch design notes.",
    "members": [
     "project:tidewatch",
     "skill:fastapi",
+    "document:document-tidewatch-notes",
     "skill:rest-apis",
     "slides:deck-tidewatch"
    ],
@@ -308,7 +329,9 @@
     "8a887f3b82",
     "x5ac7c7535a",
     "x22908a470b",
-    "x3925275f5d"
+    "x3925275f5d",
+    "x729814f114",
+    "x080ace6ff2"
    ]
   }
  ],
@@ -499,6 +522,36 @@
    ]
   },
   {
+   "id": "x729814f114",
+   "source": "document:tidewatch-notes",
+   "kind": "document",
+   "title": "TideWatch design notes",
+   "text": "The table already knows the moon and the sun, so the model only learns what is left: the push of wind and air pressure. a teammate suggested predicting the gap instead of the height.",
+   "url": "",
+   "entry": "PRJ-1",
+   "author": "shared",
+   "place": "Choosing a model",
+   "about": [
+    "document:document-tidewatch-notes",
+    "project:tidewatch"
+   ]
+  },
+  {
+   "id": "x080ace6ff2",
+   "source": "document:tidewatch-notes",
+   "kind": "document",
+   "title": "TideWatch design notes",
+   "text": "A gauge that sends nothing is treated as unknown, not as zero. The forecast then falls back to the tide table and says so.",
+   "url": "",
+   "entry": "PRJ-1",
+   "author": "shared",
+   "place": "What a missing reading means",
+   "about": [
+    "document:document-tidewatch-notes",
+    "project:tidewatch"
+   ]
+  },
+  {
    "id": "overview:work",
    "source": "profile",
    "kind": "fact",
@@ -522,5 +575,5 @@
    ]
   }
  ],
- "version": "1a6fdeb3801c"
+ "version": "d17a31201426"
 }

@@ -17,7 +17,7 @@ interface Built {
 const folder = resolve(process.cwd(), process.env.SITE_DATA ?? "../sample_data/site");
 const built: Built = JSON.parse(readFileSync(resolve(folder, "graph.json"), "utf8"));
 
-const ORDER = ["fact", "slide", "readme", "repository", "video", "notebook", "code"];
+const ORDER = ["fact", "slide", "document", "readme", "repository", "video", "notebook", "code"];
 const themes = built.communities.map((c) => c.id);
 const slugs = new Map(shownProjects(content).map((p) => [p.id, `/work/${p.slug}/`]));
 

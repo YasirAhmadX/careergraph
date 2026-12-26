@@ -2,7 +2,7 @@
 
     python -m careergraph.sources.collect SOURCES.toml OUT.json
 
-The list says which repositories, videos, slide decks and resume to read, and which
+The list says which repositories, videos, slide decks, documents and resume to read, and which
 project or job each belongs to. Approved facts come from the exporter.
 """
 
@@ -110,6 +110,17 @@ def collect(listing: Path, gemini: Any = None) -> dict[str, Any]:
             text, place = cleaner.clean(slide["text"], entry), f"slide {slide['slide']}"
             if len(text) > 60 and not find_secrets(text):
                 evidence.append(Evidence(evidence_id(source_id, place, text), source_id, "slide", item["title"], text[:1400], f"{url}#{slide['slide']}" if url else "", entry, item.get("author", "team"), place))
+
+    for item in plan.get("document", []):
+        # Design notes that are not public: chosen passages are quoted, and there is no link to follow.
+        source_id, entry = f"document:{item['id']}", item["entry"]
+        sources.append(Source(source_id, "document", item["title"], "", entry, item.get("about", "")))
+        for passage in json.loads((base / item["text"]).read_text(encoding="utf-8")):
+            text, place = cleaner.clean(passage["text"], entry), passage["place"]
+            if find_secrets(text):
+                skipped.append(f"{source_id}, {place}: a secret")
+            else:
+                evidence.append(Evidence(evidence_id(source_id, place, text), source_id, "document", item["title"], text[:1400], "", entry, item.get("author", "shared"), place))
 
     for item in plan.get("resume", []):
         sources.append(Source("resume", "resume", item["title"], item["url"], "", item.get("about", "")))

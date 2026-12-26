@@ -172,6 +172,9 @@ def skeleton(graph: Graph, content: dict[str, Any], collected: dict[str, Any]) -
         elif kind == "deck":
             node = graph.add("Slides", source["name"], source["description"], id=source["id"], links=link)
             graph.relate(owner, "PRESENTED_IN", node, mine[:1])
+        elif kind == "document":
+            node = graph.add("Document", source["name"], source["description"], id=source["id"])
+            graph.relate(owner, "DESCRIBED_IN", node, mine[:1])
         elif kind == "resume":
             node = graph.add("Resume", source["name"], source["description"], links=link)
             graph.relate(me, "HAS_RESUME", node)
@@ -197,7 +200,7 @@ def skeleton(graph: Graph, content: dict[str, Any], collected: dict[str, Any]) -
 def enrich(graph: Graph, llm: LLM, cache: Path, nodes: dict[str, str], evidence: list[dict[str, Any]], ignore: set[str]) -> tuple[int, int]:
     """Let Gemini add topics, data, models, events and organizations. Returns how many were kept and refused."""
     groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    order = {"fact": 0, "readme": 1, "slide": 1, "video": 2, "repository": 3, "notebook": 4, "code": 5}
+    order = {"fact": 0, "readme": 1, "slide": 1, "document": 1, "video": 2, "repository": 3, "notebook": 4, "code": 5}
     for item in sorted(evidence, key=lambda e: order[e["kind"]]):
         if item["entry"] in nodes:
             groups[item["entry"]].append(item)
@@ -314,7 +317,7 @@ def communities(graph: Graph, llm: LLM | None, cache: Path, evidence: list[dict[
     def describe(job: tuple[int, set[str]]) -> dict[str, Any]:
         number, group = job
         ranked = sorted(group, key=lambda n: (-net.degree(n), n))
-        proof = [e for e in texts if len(graph.about[e] & group) >= 2 and texts[e]["kind"] in ("fact", "slide", "readme")]
+        proof = [e for e in texts if len(graph.about[e] & group) >= 2 and texts[e]["kind"] in ("fact", "slide", "document", "readme")]
         proof.sort(key=lambda e: (texts[e]["kind"] != "fact", -len(graph.about[e] & group)))
         if not llm:
             names = [graph.entities[n]["name"] for n in ranked[:3]]

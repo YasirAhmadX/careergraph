@@ -1,0 +1,4 @@
+[
+  {"place": "Choosing a model", "text": "The table already knows the moon and the sun, so the model only learns what is left: the push of wind and air pressure. Dev Okafor suggested predicting the gap instead of the height."},
+  {"place": "What a missing reading means", "text": "A gauge that sends nothing is treated as unknown, not as zero. The forecast then falls back to the tide table and says so."}
+]

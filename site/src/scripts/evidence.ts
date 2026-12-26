@@ -34,7 +34,7 @@ function addLink(parent: Element, label: string, url: string): void {
   link.rel = "noopener";
 }
 
-const KINDS: Record<string, string> = { readme: "From the README", code: "From the code", notebook: "From a notebook", repository: "From the repository's history", video: "From the video", slide: "From the slides" };
+const KINDS: Record<string, string> = { readme: "From the README", code: "From the code", notebook: "From a notebook", repository: "From the repository's history", video: "From the video", slide: "From the slides", document: "From design notes that are not public" };
 
 /** Evidence outside the approved facts: an excerpt of a public source, or a node of the graph. */
 function addExcerpt(parent: Element, id: string, e: Excerpt): void {
