@@ -254,11 +254,11 @@ class Groq(_Models):
     The free tier counts the room kept for the reply against 8,000 tokens a minute, so replies are kept short.
     """
 
-    room = 2048
     # Nothing steps in after this one, so a longer wait beats no answer.
     patience = 15.0
 
-    def __init__(self, key: str, models: Sequence[str], timeout: float = 20.0) -> None:
+    def __init__(self, key: str, models: Sequence[str], timeout: float = 20.0, thinking: str = "low", room: int = 2048) -> None:
+        self.thinking, self.room = thinking, room
         super().__init__(models, httpx.Client(
             base_url="https://api.groq.com/openai/v1",
             headers={"authorization": f"Bearer {key}"},
@@ -267,7 +267,7 @@ class Groq(_Models):
 
     def _chat(self, body: dict[str, Any], names: Sequence[str]) -> tuple[dict[str, Any], Usage]:
         start = time.monotonic()
-        body = body | {"temperature": 0, "max_completion_tokens": self.room, "reasoning_effort": "low", "include_reasoning": False}
+        body = body | {"temperature": 0, "max_completion_tokens": self.room, "reasoning_effort": self.thinking, "include_reasoning": False}
         model, data = self._ask(names, lambda name: self._http.post("/chat/completions", json=body | {"model": name}))
         used = data.get("usage") or {}
         usage = Usage(model, used.get("prompt_tokens", 0), used.get("completion_tokens", 0), round((time.monotonic() - start) * 1000))

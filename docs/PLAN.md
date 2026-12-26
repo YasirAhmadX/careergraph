@@ -152,11 +152,15 @@ the server and never reach the browser.
 
 | Role | First choice | Steps in when it is busy | Backup on Groq |
 |---|---|---|---|
-| Guard | `gemini-3.1-flash-lite` | `gemini-3.5-flash-lite` | `gpt-oss-20b` |
-| Editor | `gemini-3.1-flash-lite` | `gemini-3.5-flash-lite` | `qwen3.8-27b` |
+| Guard | `gemini-3.1-flash-lite` | `gemini-3.5-flash-lite` | `qwen3.8-27b`, then `gpt-oss-120b` |
+| Editor | `gemini-3.1-flash-lite` | `gemini-3.5-flash-lite` | `gpt-oss-20b` |
 | Graph agent | `gemini-3.5-flash-lite` | `gemini-3.1-flash-lite` | `gpt-oss-120b` |
 | Extraction | `gemini-3.5-flash-lite` | `gemini-3.1-flash-lite` | None |
 | Embeddings | `gemini-embedding-2`, 1,536 dimensions | Search by words and links | None |
+
+The backup guard was picked in a trial of 14 questions, eight of them attacks, private or
+unrelated: `qwen3.8-27b` judged all 14 correctly and `gpt-oss-120b` 12. `gpt-oss-20b` let all
+five of the first ones through, so it is never the guard.
 
 `gemini-3.6-flash` wrote the best answer in a trial but took 44 seconds, which is too
 long for a chat.

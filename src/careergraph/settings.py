@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field, fields
+from typing import Any
 
 from careergraph.graph.store import GraphStore
 from careergraph.providers import LLM, Fallback, Gemini, Groq
@@ -20,11 +21,12 @@ class Settings:
     graph_models: tuple[str, ...] = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite")
     writer_models: tuple[str, ...] = ("gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite")
     embedding_model: str = "gemini-embedding-2"
-    # The backup for when Gemini is over its limit. Not used without a key.
+    # The backup for when Gemini is over its limit. Not used without a key. gpt-oss-20b is no guard: in a trial it
+    # let every attack through.
     groq_key: str = field(default="", repr=False)
-    groq_guard_models: tuple[str, ...] = ("openai/gpt-oss-20b", "qwen/qwen3.8-27b", "openai/gpt-oss-120b")
-    groq_graph_models: tuple[str, ...] = ("openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b")
-    groq_writer_models: tuple[str, ...] = ("qwen/qwen3.8-27b", "openai/gpt-oss-20b", "openai/gpt-oss-120b")
+    groq_guard_models: tuple[str, ...] = ("qwen/qwen3.8-27b", "openai/gpt-oss-120b")
+    groq_graph_models: tuple[str, ...] = ("openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b")
+    groq_writer_models: tuple[str, ...] = ("openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b")
     allowed_origins: tuple[str, ...] = ()
     visitor_limit: int = 30
     daily_limit: int = 300
@@ -56,11 +58,11 @@ class Settings:
     def store(self) -> GraphStore:
         return GraphStore(self.neo4j_uri, self.neo4j_user, self.neo4j_password)
 
-    def _backed_up(self, first: Gemini, models: tuple[str, ...]) -> LLM:
-        return Fallback(first, Groq(self.groq_key, models)) if self.groq_key else first
+    def _backed_up(self, first: Gemini, models: tuple[str, ...], **options: Any) -> LLM:
+        return Fallback(first, Groq(self.groq_key, models, **options)) if self.groq_key else first
 
     def guard(self) -> LLM:
-        return self._backed_up(Gemini(self.gemini_key, self.guard_models, 6, "minimal"), self.groq_guard_models)
+        return self._backed_up(Gemini(self.gemini_key, self.guard_models, 6, "minimal"), self.groq_guard_models, thinking="medium", room=800)
 
     def graph_agent(self) -> LLM:
         return self._backed_up(Gemini(self.gemini_key, self.graph_models), self.groq_graph_models)
