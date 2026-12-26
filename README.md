@@ -121,6 +121,7 @@ wiped.
 
 ## Licences
 
-See [site/THIRD_PARTY.md](site/THIRD_PARTY.md). The layout is inspired by
+The code is under the [Apache License 2.0](LICENSE). Fonts and adapted code from others
+keep their own licences, listed in [site/THIRD_PARTY.md](site/THIRD_PARTY.md). The layout is inspired by
 [toukoum/portfolio](https://github.com/toukoum/portfolio). That project has no licence,
 so none of its code, text or pictures are used here.
