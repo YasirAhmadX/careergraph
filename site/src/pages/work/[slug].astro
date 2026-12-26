@@ -3,14 +3,15 @@ import Says from "../../components/Says.astro";
 import Page from "../../layouts/Page.astro";
 import { content } from "../../lib/data";
 import type { Project } from "../../lib/types";
+import { shownProjects } from "../../lib/work";
 
 export function getStaticPaths() {
-  return content.projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+  return shownProjects(content).map((project) => ({ params: { slug: project.slug }, props: { project } }));
 }
 interface Props { project: Project }
 const { project: p } = Astro.props;
-const at = content.projects.indexOf(p);
-const next = content.projects[(at + 1) % content.projects.length];
+const projects = shownProjects(content);
+const next = projects[(projects.findIndex((o) => o.id === p.id) + 1) % projects.length];
 ---
 <Page title={p.name} description={p.summary.text}>
   <article class="wrap project">

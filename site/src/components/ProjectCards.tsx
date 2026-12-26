@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Claim, Project } from "../lib/types";
+import { canOpen } from "../lib/work";
 
 /** Each area of work has its own colours and drawing. */
 const LOOKS: Record<string, [from: string, to: string, art: string]> = {
@@ -41,7 +42,7 @@ function Details({ project, onClose }: { project: Project; onClose: () => void }
         <p className="pills">{project.stack.map((s) => <span key={s}>{s}</span>)}</p>
         <p className="links">
           {project.links.map((l) => <a className="button quiet" key={l.url} href={l.url} rel="noopener">{l.label}</a>)}
-          <a className="button quiet" href={`/work/${project.slug}/`}>Full page</a>
+          {canOpen(project) && <a className="button quiet" href={`/work/${project.slug}/`}>Full page</a>}
         </p>
       </div>
     </dialog>

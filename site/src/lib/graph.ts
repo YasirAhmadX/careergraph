@@ -5,6 +5,7 @@ import { forceCenter, forceCollide, forceLink, forceManyBody, forceSimulation, t
 import { content } from "./data";
 import { groupOf, type Excerpt, type GraphData, type GraphNode } from "./graph-types";
 import type { Link } from "./types";
+import { shownProjects } from "./work";
 
 interface Built {
   entities: { id: string; type: string; name: string; description: string; when: string; team?: string; entry: string; links: Link[]; community: string }[];
@@ -18,7 +19,7 @@ const built: Built = JSON.parse(readFileSync(resolve(folder, "graph.json"), "utf
 
 const ORDER = ["fact", "slide", "readme", "repository", "video", "notebook", "code"];
 const themes = built.communities.map((c) => c.id);
-const slugs = new Map(content.projects.map((p) => [p.id, `/work/${p.slug}/`]));
+const slugs = new Map(shownProjects(content).map((p) => [p.id, `/work/${p.slug}/`]));
 
 /** Up to six texts for a node: those that only talk about it and little else come first. */
 function excerpts(id: string): string[] {
