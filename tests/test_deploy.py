@@ -2,6 +2,7 @@
 
 import json
 import os
+import ssl
 import subprocess
 import sys
 import unittest
@@ -9,9 +10,11 @@ from pathlib import Path
 
 try:
     import fastapi  # noqa: F401
-    import neo4j  # noqa: F401
+    from neo4j import GraphDatabase
 except ImportError as error:
     raise unittest.SkipTest(f"a package of the service is not installed: {error.name}") from None
+
+from careergraph.graph.store import secured
 
 ROOT = Path(__file__).parents[1]
 SETTINGS = {
@@ -24,6 +27,24 @@ def load(code: str, **settings: str) -> subprocess.CompletedProcess[str]:
     """Load server.py the way a host does: from the repository's folder, with nothing else on the path."""
     kept = {k: v for k, v in os.environ.items() if k.upper() in ("PATH", "SYSTEMROOT", "TEMP", "HOME", "USERPROFILE")}
     return subprocess.run([sys.executable, "-c", f"import server; {code}"], cwd=ROOT, env=kept | settings, capture_output=True, text=True, check=False)
+
+
+class ConnectionTests(unittest.TestCase):
+    def test_an_online_database_is_only_reached_encrypted_and_checked(self) -> None:
+        for given, plain in (("neo4j+s://a.example", "neo4j://a.example"), ("bolt+s://a.example:7687", "bolt://a.example:7687")):
+            address, security = secured(given)
+            self.assertEqual(address, plain)
+            self.assertEqual(security["ssl_context"].verify_mode, ssl.CERT_REQUIRED)
+            self.assertTrue(security["ssl_context"].check_hostname)
+            names = {value for c in security["ssl_context"].get_ca_certs() for part in c["subject"] for key, value in part}
+            self.assertIn("SSL.com TLS RSA Root CA 2022", names)  # it issued Aura's certificate
+            driver = GraphDatabase.driver(address, auth=("a", "b"), **security)
+            self.assertTrue(driver.encrypted)
+            driver.close()
+
+    def test_other_addresses_stay_as_they_are(self) -> None:
+        for uri in ("bolt://127.0.0.1:7687", "neo4j://localhost", "neo4j+ssc://a.example"):
+            self.assertEqual(secured(uri), (uri, {}))
 
 
 class DeployTests(unittest.TestCase):

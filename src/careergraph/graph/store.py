@@ -15,11 +15,13 @@ import argparse
 import json
 import math
 import re
+import ssl
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import certifi
 from neo4j import GraphDatabase, ManagedTransaction, NotificationMinimumSeverity
 
 from careergraph.providers import DIMENSIONS, Usage
@@ -96,10 +98,24 @@ def _proof(node: dict[str, Any], about: list[str], score: float = 0.0) -> Proof:
     return Proof(**{f: v or "" for f, v in node.items()}, about=tuple(about), score=score)
 
 
+def secured(uri: str) -> tuple[str, dict[str, Any]]:
+    """The address and the certificates to check it with. An address with "+s" promises a checked, encrypted
+    connection. The computer's own list can lack the issuer of Aura's certificate, as on a fresh Windows, so
+    Mozilla's list is added to it. The driver takes a list only with the plain form of the address."""
+    scheme, _, rest = uri.partition("://")
+    if scheme not in ("neo4j+s", "bolt+s"):
+        return uri, {}
+    context = ssl.create_default_context()  # checks the certificate and the host's name
+    context.load_verify_locations(certifi.where())
+    return f"{scheme.removesuffix('+s')}://{rest}", {"encrypted": True, "ssl_context": context}
+
+
 class GraphStore:
     def __init__(self, uri: str, user: str, password: str) -> None:
+        address, security = secured(uri)
         self._driver = GraphDatabase.driver(
-            uri,
+            address,
+            **security,
             auth=(user, password),
             connection_timeout=8,
             max_transaction_retry_time=6,
