@@ -61,21 +61,21 @@ def export_facts(profile: str, policy: Policy, sheet: str) -> list[dict[str, Any
 
 
 def stated_facts(raw: str) -> list[dict[str, Any]]:
-    """Facts from [[fact]] tables with a section and a text."""
+    """Facts from [[fact]] tables: a section, a text, and optionally the entry they belong to and a source's url."""
     facts = []
     for number, table in enumerate(tomllib.loads(raw)["fact"], start=1):
-        section, text = table["section"], table["text"]
+        section, text, entry = table["section"], table["text"], table.get("entry", "")
         if find_secrets(text) or redact_contacts(text)[1]:
             raise ValueError(f"stated fact {number} holds a secret or contact detail")
-        key = "\x1f".join((section, "", "stated", text))
+        key = "\x1f".join((section, entry, "stated", text))
         facts.append({
             "id": hashlib.sha256(key.encode()).hexdigest()[:10],
             "section": section,
-            "entry": "",
+            "entry": entry,
             "kind": "stated",
             "status": "confirmed",
             "text": text,
-            "links": [],
+            "links": [{"label": "Source", "url": table["url"]}] if "url" in table else [],
         })
     return facts
 

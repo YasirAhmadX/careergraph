@@ -57,7 +57,7 @@ def collect(listing: Path, gemini: Any = None) -> dict[str, Any]:
     plan = tomllib.loads(listing.read_text(encoding="utf-8"))
     content = json.loads((base / plan["content"]).read_text(encoding="utf-8"))
     facts = json.loads((base / plan["facts"]).read_text(encoding="utf-8"))
-    names = titles(content, facts)
+    names = titles(content, facts) | {f"deck-{d['id']}": d["project"]["name"] for d in plan.get("deck", []) if "project" in d}
     cleaner = Cleaner(tuple(plan.get("people", ())), {k: tuple(v) for k, v in plan.get("outdated", {}).items()}, plan.get("ids", ""))
     owner = tuple(plan["commit_names"])
     sources = [Source("profile", "profile", "Career profile", "", "", "Statements the owner checked and approved")]

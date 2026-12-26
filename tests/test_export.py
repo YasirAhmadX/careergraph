@@ -55,6 +55,13 @@ class ExportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             stated_facts(table.format("Write to maya@example.com."))
 
+    def test_a_stated_fact_can_belong_to_a_project_and_name_its_source(self) -> None:
+        plain = '[[fact]]\nsection = "Quayside"\ntext = "The error was 1.4%."\n'
+        url = "https://example.com/slides#8"
+        fact = stated_facts(f'{plain}entry = "deck-quayside"\nurl = "{url}"\n')[0]
+        self.assertEqual((fact["entry"], fact["links"]), ("deck-quayside", [{"label": "Source", "url": url}]))
+        self.assertNotEqual(fact["id"], stated_facts(plain)[0]["id"])
+
     def test_contact_details_in_copy_are_reported(self) -> None:
         self.assertTrue(check_content({"intro": "write to maya@example.com"}, self.facts))
 
