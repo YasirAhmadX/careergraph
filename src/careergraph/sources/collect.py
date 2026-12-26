@@ -46,7 +46,10 @@ def _facts(facts: list[dict[str, Any]], names: dict[str, str]) -> list[Evidence]
 def _card(source: Source, owner: str) -> Evidence:
     """What the commit history and the imports say about a repository."""
     d = source.details
-    text = f"{d['title']}: public repository {source.name}. {owner} made {d['owner_commits']} of its {d['commits']} commits."
+    kind = "Hugging Face space" if "huggingface.co" in source.url else "public repository" if source.url else "private repository"
+    text = f"{d['title']}: {kind} {source.name}."
+    if d["commits"] > 1:  # one upload does not say who did what
+        text += f" {owner} made {d['owner_commits']} of its {d['commits']} commits."
     if source.description:
         text += f" {source.description}."
     if d["skills"]:
@@ -70,7 +73,7 @@ def collect(listing: Path, gemini: Any = None) -> dict[str, Any]:
         folder = base / plan["clones"] / item["name"].replace("/", "_")
         entry = item.get("entry", "")
         title = item.get("title") or names.get(entry) or item["name"].split("/")[1]
-        source, found, bad = read_repository(folder, item["name"], entry, title, cleaner, owner, item.get("limit", 4))
+        source, found, bad = read_repository(folder, item["name"], entry, title, cleaner, owner, item.get("limit", 4), item.get("site", "https://github.com"), item.get("skip", ""))
         details = source.details | {"title": title}
         if item.get("sample"):
             details["skills"] = []  # The code is only there to be worked on by a tool.

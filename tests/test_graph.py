@@ -50,6 +50,10 @@ class SourceTests(unittest.TestCase):
             git("add", ".")
             git("commit", "-qm", "two", who="Dev Okafor")
             source, found, skipped = read_repository(repo, "maya/tides", "PRJ-1", "TideWatch", Cleaner(("Dev Okafor",)), ("Maya",), 9)
+            space = read_repository(repo, "maya/tides", "", "Tides", Cleaner(), ("Maya",), 9, "https://huggingface.co/spaces", "model")[1]
+            private = read_repository(repo, "maya/tides", "", "Tides", Cleaner(), ("Maya",), 9, "")
+        self.assertEqual([e.url.split("/blob/")[0] for e in space], ["https://huggingface.co/spaces/maya/tides"])
+        self.assertEqual({private[0].url, *(e.url for e in private[1])}, {""})
         self.assertEqual((source.details["owner_commits"], source.details["commits"]), (1, 2))
         self.assertEqual(source.details["skills"], ["PyTorch", "Python"])
         self.assertEqual(skipped, ["keys.py: assigned-secret"])

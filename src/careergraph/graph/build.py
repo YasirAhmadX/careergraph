@@ -156,7 +156,7 @@ def skeleton(graph: Graph, content: dict[str, Any], collected: dict[str, Any]) -
         if (project := d.get("project")) and entry not in nodes:
             nodes[entry] = _from_slides(graph, me, entry, project, [e for e in evidence if e["source"] == source["id"]])
         owner = nodes.get(entry, me)
-        link = [{"label": {"repository": "GitHub", "video": "YouTube", "deck": "Canva", "resume": "PDF"}.get(kind, ""), "url": source["url"]}] if source["url"] else []
+        link = [{"label": {"repository": "Hugging Face" if "huggingface.co" in source["url"] else "GitHub", "video": "YouTube", "deck": "Canva", "resume": "PDF"}.get(kind, ""), "url": source["url"]}] if source["url"] else []
         if kind == "repository":
             card = [e["id"] for e in evidence if e["source"] == source["id"] and e["kind"] == "repository"]
             text = source["description"] or f"{d['title']}. {d['owner_commits']} of {d['commits']} commits by {person['name']}."

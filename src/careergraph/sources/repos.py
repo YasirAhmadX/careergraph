@@ -1,7 +1,8 @@
-"""Reads cloned public repositories into evidence.
+"""Reads cloned repositories into evidence: from GitHub, from another host, or private ones.
 
 Only files the owner committed to are read, and only their current content. A file with
-a secret is skipped whole. Every excerpt links to its lines at the commit that was read.
+a secret is skipped whole. Every excerpt of a public repository links to its lines at
+the commit that was read.
 """
 
 from __future__ import annotations
@@ -37,6 +38,7 @@ PACKAGES = {
     "mlflow": "MLflow", "nibabel": "NiBabel", "albumentations": "Albumentations", "openai": "OpenAI API",
     "google.generativeai": "Google Gemini", "google.genai": "Google Gemini", "ollama": "Ollama", "whisper": "Whisper",
     "next": "Next.js", "react": "React", "flagsmith": "Flagsmith", "@anthropic-ai/sdk": "Claude API", "tailwindcss": "Tailwind CSS",
+    "networkx": "NetworkX", "vaderSentiment": "VADER", "textblob": "TextBlob", "yfinance": "yfinance", "firebase_admin": "Firebase",
     "xarray": "xarray", "netCDF4": "NetCDF", "pytest": "pytest", "whois": "WHOIS", "timm": "timm",
 }
 LANGUAGES = {".py": "Python", ".ipynb": "Python", ".js": "JavaScript", ".jsx": "JavaScript", ".ts": "TypeScript", ".tsx": "TypeScript",
@@ -138,16 +140,18 @@ def _skills(path: str, text: str) -> set[str]:
 
 
 def read_repository(
-    folder: Path, full_name: str, entry: str, title: str, cleaner: Cleaner, owner: tuple[str, ...], limit: int
+    folder: Path, full_name: str, entry: str, title: str, cleaner: Cleaner, owner: tuple[str, ...], limit: int,
+    site: str = "https://github.com", skip: str = "",
 ) -> tuple[Source, list[Evidence], list[str]]:
-    """The repository, its best excerpts, and the files that were skipped with the reason."""
+    """The repository, its best excerpts, and the files that were skipped with the reason. An empty site means that
+    visitors cannot open it, so nothing links there. Paths that match skip are not read."""
     commit = _git(folder, "rev-parse", "HEAD").strip()
     mine, total, who, others = authorship(folder, owner)
     # A short plain handle could match an ordinary word, so only distinctive names are hidden.
     others = {o for o in others if "bot" not in o and o != "github-actions" and re.search(r"[\s\d_@-]|.{8}", o)}
     cleaner = replace(cleaner, people=(*cleaner.people, *others))
     source_id = f"repo:{full_name}"
-    base = f"https://github.com/{full_name}"
+    base = f"{site}/{full_name}" if site else ""
     skipped: list[str] = []
     skills: Counter[str] = Counter()
     found: list[tuple[float, Evidence]] = []
@@ -155,7 +159,7 @@ def read_repository(
         file = folder / path
         author = who.get(path, "team")
         readme = path.lower() == "readme.md"
-        if SKIP.search(path) or not file.is_file() or file.stat().st_size > 12_000_000 or (author == "team" and not readme):
+        if SKIP.search(path) or (skip and re.search(skip, path)) or not file.is_file() or file.stat().st_size > 12_000_000 or (author == "team" and not readme):
             continue
         text = file.read_text(encoding="utf-8", errors="replace")
         if secrets := find_secrets(text):
@@ -185,7 +189,7 @@ def read_repository(
             score = weight + min(len(body), 900) / 900 - 0.02 * len(found) / 5 - ("test" in path.lower())
             found.append((score, Evidence(
                 evidence_id(source_id, place, body), source_id, kind, label[:120], body,
-                f"{base}/blob/{commit}/{path.replace(' ', '%20').replace('#', '%23')}{anchor}", entry, author, place,
+                base and f"{base}/blob/{commit}/{path.replace(' ', '%20').replace('#', '%23')}{anchor}", entry, author, place,
             )))
     names = [s for s, _ in sorted(skills.items(), key=lambda s: (-s[1], s[0]))[:14]]
     best = sorted(found, key=lambda f: -f[0])
