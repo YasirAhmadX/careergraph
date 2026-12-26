@@ -106,7 +106,8 @@ only asked visitors' questions, with the evidence found for them.
 
 ## Put it online
 
-[docs/DEPLOY.md](docs/DEPLOY.md) has the steps for GitHub Pages, Vercel and Neo4j AuraDB, all free.
+[docs/DEPLOY.md](docs/DEPLOY.md) has the steps for Vercel and Neo4j AuraDB, both free. The built
+site goes into a private repository, because it holds the whole graph as files.
 
 ## Tests
 

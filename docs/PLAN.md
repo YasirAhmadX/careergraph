@@ -22,7 +22,7 @@ Prices and limits were checked on 25 and 26 December 2026.
 | Dual-core laptop, 8 GB RAM, no GPU | Language models and embeddings run through APIs. No PyTorch, one heavy job at a time |
 | No Docker on the development machine | Neo4j runs from a portable folder; Docker Compose is tested in CI |
 | Real data is private | It lives outside the repository, which has a fictional person only. The live site gets a reviewed public subset |
-| GitHub Pages serves static files only | The site stays there. The API runs on a separate free host |
+| The built site holds the whole graph as files | It is built on the laptop and kept in a private repository. GitHub Pages would need a public one on the free plan |
 
 ## 3. Architecture
 
@@ -261,8 +261,9 @@ server. A list of questions with expected answers runs as a test for that backup
 
 | Part | Host | Cost |
 |---|---|---|
-| Site | GitHub Pages, same address as today | Free |
-| API (FastAPI) | Vercel Hobby, personal use only | Free: 1M calls, 4 CPU-hours, 300 s per call |
+| Site | Vercel Hobby, static files from a private repository | Free: 100 GB of traffic a month |
+| Old address | GitHub Pages, one page that redirects | Free |
+| API (FastAPI) | Vercel Hobby, a second project from this repository. Personal use only | Free: 1M calls, 4 CPU-hours, 300 s per call |
 | Graph | Neo4j AuraDB Free | Free: 200,000 nodes and 400,000 links. This graph has under 1,000 nodes |
 | Models | Gemini, then Groq | Free limits |
 
