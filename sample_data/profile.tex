@@ -1,0 +1,54 @@
+% Fictional person. Every name, number and project here is invented.
+\documentclass{article}
+\newif\ifnotes
+\notestrue
+\newcommand{\role}[1]{}
+\begin{document}
+\begin{center}
+    {\Huge Maya Fernandes} \\ +91 9000000001 | \href{mailto:maya@example.com}{maya@example.com}
+\end{center}
+\section{Target Roles}
+\textbf{Primary:} Platform Engineer.\ok
+
+\section{Work Experience}
+\entry{EXP-1}{Northwind Clinics}{Jan 2025 -- Jun 2025}{Data Intern}{Pune}
+\lbl{Internal design}
+\begin{itemize}
+    \item The scheduler reads from three internal queues.
+\end{itemize}
+\lbl{Resume bullets}
+\begin{itemize}
+    \item\role{Data} Built a \textbf{demand forecast} that cut waiting time by 12\%.\ok
+    \item Cut costs 3$\times$.\res
+    \item Rewrote the reports and cut costs 3$\times$.
+    \item Notes are in C:/work/clinic.
+\end{itemize}
+
+\section{Projects}
+\entry{PRJ-1}{TideWatch}{Mar 2024}{Python, FastAPI}{\link{https://github.com/example/tidewatch}{GitHub}}
+Team of two with Arun Pillai.\repo
+\begin{itemize}
+    \item Predicts tides with an error of 4.1 cm ($R^2$ 0.93).\repo
+\end{itemize}
+\stack{Python, FastAPI, PostgreSQL}
+\chk{Was the error measured on unseen data?}
+
+\section{Skills}
+\begin{longtable}{ll}
+\textbf{Category} & \textbf{Used} & \textbf{Listed} \\ \hline
+\textbf{Backend} & FastAPI, REST APIs & Django \\
+\end{longtable}
+
+\section{Certifications}
+\begin{itemize}
+    \item \textbf{Cloud Basics} -- Example Academy \hfill 2023 \link{https://drive.google.com/file/d/abc/view}{Certificate}
+\end{itemize}
+
+\ifnotes
+\section{Retired Claims}
+\begin{longtable}{ll}
+\textbf{Old claim} & \textbf{Use instead} \\ \hline
+Error of 2 cm & 4.1 cm \\
+\end{longtable}
+\fi
+\end{document}

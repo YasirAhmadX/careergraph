@@ -6,6 +6,7 @@
 /private/
 *.private.*
 PROFILE.*
+!sample_data/profile.tex
 *.pdf
 !sample_data/**/*.pdf
 
