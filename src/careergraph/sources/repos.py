@@ -75,7 +75,7 @@ def _markdown(text: str) -> Iterator[tuple[str, int, int, str]]:
     heading, start, block = "", 1, []
     fenced = False
     # Settings at the top, as in a Hugging Face space, are not text. Line numbers stay the same.
-    text = re.sub(r"\A---\n.*?\n---\n", lambda m: "\n" * m[0].count("\n"), text, flags=re.S)
+    text = re.sub(r"\A---\n.*?\n---(?:\n|\Z)", lambda m: "\n" * m[0].count("\n"), text, flags=re.S)
     for number, line in enumerate([*text.splitlines(), "# "], start=1):
         fenced ^= line.lstrip().startswith("```")
         if not fenced and re.match(r"#{1,4}\s", line):

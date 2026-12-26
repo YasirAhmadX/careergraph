@@ -61,6 +61,11 @@ class SourceTests(unittest.TestCase):
         self.assertTrue(found[0].url.startswith(f"https://github.com/maya/tides/blob/{source.details['commit']}/"))
         self.assertNotIn("Okafor", " ".join(e.text for e in found))
 
+    def test_a_readme_with_only_settings_has_no_text(self) -> None:
+        from careergraph.sources.repos import _markdown
+
+        self.assertEqual([text for *_, text in _markdown("---\ntitle: Tides\nsdk: docker\n---") if text.strip()], [])
+
 
 class NameTests(unittest.TestCase):
     def test_one_name_for_one_thing(self) -> None:
