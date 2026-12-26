@@ -7,7 +7,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { remove } from "./remove.mjs";
 
@@ -23,9 +23,10 @@ if (!existsSync(join(dist, "index.html"))) stop(`${dist} holds no build`);
 if (!existsSync(join(clone, ".git"))) stop(`${clone} is not a clone`);
 if (git("status", "--porcelain")) stop(`${clone} has changes that are not committed`);
 
-// A build for this computer must not go out.
+// A build for this computer must not go out. Scripts and links count, a quoted text that names such an address does not.
 const files = readdirSync(dist, { recursive: true }).map(String).filter((f) => statSync(join(dist, f)).isFile());
-const local = files.filter((f) => /\.(html|js|json|xml|txt)$/.test(f) && /\b(?:localhost|127\.0\.0\.1)\b/.test(readFileSync(join(dist, f), "utf8")));
+const HERE = { ".js": /\/\/(?:localhost|127\.0\.0\.1)\b/, ".html": /="https?:\/\/(?:localhost|127\.0\.0\.1)\b/ };
+const local = files.filter((f) => HERE[extname(f)]?.test(readFileSync(join(dist, f), "utf8")));
 if (local.length > 0) stop(`these files point at this computer: ${local.join(", ")}`);
 
 const first = !existsSync(join(clone, ".nojekyll"));

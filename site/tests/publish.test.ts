@@ -26,7 +26,7 @@ test("a build replaces the old site, which stays in a branch, and nothing is pus
   git("commit", "-qm", "old");
 
   writeFileSync(join(dist, "_astro", "app.js"), "fetch('http://127.0.0.1:8000/ask')");
-  writeFileSync(join(dist, "index.html"), "<h1>new</h1>");
+  writeFileSync(join(dist, "index.html"), "<h1>new</h1><p>Its README says to open http://localhost:8501</p>");
   assert.match(publish().stderr, /point at this computer: _astro/);
   assert.ok(existsSync(join(clone, "_config.yml")), "a refused build changes nothing");
 
