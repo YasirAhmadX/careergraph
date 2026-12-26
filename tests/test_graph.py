@@ -61,6 +61,7 @@ class SourceTests(unittest.TestCase):
 class NameTests(unittest.TestCase):
     def test_one_name_for_one_thing(self) -> None:
         self.assertEqual(canonical("sklearn"), "scikit-learn")
+        self.assertEqual({canonical("KMeans"), canonical("k-means clustering")}, {"K-means"})
         self.assertEqual(key("Diffusion Model"), key("diffusion models"))
         self.assertNotEqual(key("C"), key("C++"))
         self.assertEqual(split_list("Azure (AKS, DevOps), SQL"), ["Azure (AKS, DevOps)", "SQL"])

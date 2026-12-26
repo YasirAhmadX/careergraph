@@ -38,6 +38,8 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "OpenCV": ("cv2",),
     "WHOIS": ("whois lookup", "whois lookups"),
     "Diffusion models": ("diffusion model",),
+    "K-means": ("kmeans", "k-means clustering", "kmeans clustering"),
+    "KNN": ("k-nearest neighbour", "k-nearest-neighbour", "k-nearest neighbor", "k-nearest-neighbor", "k-nearest neighbours", "k-nearest neighbors"),
 }
 # Using the one on the left is, by definition, using the ones on the right.
 KIND_OF: dict[str, tuple[str, ...]] = {
