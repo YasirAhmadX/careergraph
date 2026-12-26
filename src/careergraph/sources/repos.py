@@ -24,7 +24,7 @@ SKIP = re.compile(r"(^|/)(node_modules|vendor|dist|build|venv|\.venv|migrations|
 CODE = {".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".c", ".h", ".cpp", ".ino", ".dart", ".sql"}
 LONGEST = 1100
 # Sections about people, terms or setup say nothing about the work.
-ASIDE = re.compile(r"team|contributor|author|acknowledg|licen[sc]e|contact|citation|table of contents|install|virtual env|clone|prerequisite|requirements|quick ?start|getting started|support$", re.I)
+ASIDE = re.compile(r"team|contributor|author|acknowledg|licen[sc]e|contact|citation|table of contents|install|virtual env|clone|prerequisite|requirements|quick ?start|getting started|running it|support$|local development|spaces deployment|deploy steps|dockerfile|configuration notes|^troubleshooting|^important$", re.I)
 
 # Package names in code, and the skill each one shows.
 PACKAGES = {
@@ -74,6 +74,8 @@ def _markdown(text: str) -> Iterator[tuple[str, int, int, str]]:
     """Sections of a Markdown file as heading, first line, last line and text."""
     heading, start, block = "", 1, []
     fenced = False
+    # Settings at the top, as in a Hugging Face space, are not text. Line numbers stay the same.
+    text = re.sub(r"\A---\n.*?\n---\n", lambda m: "\n" * m[0].count("\n"), text, flags=re.S)
     for number, line in enumerate([*text.splitlines(), "# "], start=1):
         fenced ^= line.lstrip().startswith("```")
         if not fenced and re.match(r"#{1,4}\s", line):

@@ -41,7 +41,7 @@ class SourceTests(unittest.TestCase):
                 subprocess.run(["git", "-C", folder, *env, *args], check=True, capture_output=True)
 
             git("init", "-q")
-            (repo / "README.md").write_text("# Tides\n\n## How it works\n" + "A small model learns the gap between table and gauge. " * 3 + "\n\n## Team\nDev Okafor and Maya, two students who like the sea and numbers.\n", encoding="utf-8")
+            (repo / "README.md").write_text("---\ntitle: Tides\nsdk: docker\n---\n# Tides\n\n## How it works\n" + "A small model learns the gap between table and gauge. " * 3 + "\n\n## Team\nDev Okafor and Maya, two students who like the sea and numbers.\n\n## Local Development\nCreate an environment, install the packages and start the server on port 8000.\n", encoding="utf-8")
             (repo / "model.py").write_text('import torch\n\n\ndef forecast(gauge):\n    """Predict the next hour from the last day of gauge data and wind."""\n    return torch.stack(gauge).mean() + 1\n', encoding="utf-8")
             (repo / "keys.py").write_text('import pandas\napi_key = "9f8e7d6c5b4a39281706"\n', encoding="utf-8")
             git("add", ".")
@@ -57,7 +57,7 @@ class SourceTests(unittest.TestCase):
         self.assertEqual((source.details["owner_commits"], source.details["commits"]), (1, 2))
         self.assertEqual(source.details["skills"], ["PyTorch", "Python"])
         self.assertEqual(skipped, ["keys.py: assigned-secret"])
-        self.assertEqual(sorted(e.place for e in found), ["README.md, lines 3-5", "model.py, lines 4-6"])
+        self.assertEqual(sorted(e.place for e in found), ["README.md, lines 7-9", "model.py, lines 4-6"])
         self.assertTrue(found[0].url.startswith(f"https://github.com/maya/tides/blob/{source.details['commit']}/"))
         self.assertNotIn("Okafor", " ".join(e.text for e in found))
 
