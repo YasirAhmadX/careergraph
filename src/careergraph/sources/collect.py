@@ -37,7 +37,9 @@ def _facts(facts: list[dict[str, Any]], names: dict[str, str]) -> list[Evidence]
         text = re.sub(r"^PRJ-\d+ \| ", "", fact["text"])
         url = fact["links"][0]["url"] if fact["links"] else ""
         title = names.get(fact["entry"], fact["section"])
-        result.append(Evidence(fact["id"], "profile", "fact", title, text, url, fact["entry"], "owner", fact["section"]))
+        # A stated fact that the owner has not confirmed was read in the source it links to.
+        author = "source" if fact["kind"] == "stated" and fact["status"] != "confirmed" else "owner"
+        result.append(Evidence(fact["id"], "profile", "fact", title, text, url, fact["entry"], author, fact["section"]))
     return result
 
 

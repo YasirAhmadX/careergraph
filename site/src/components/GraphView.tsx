@@ -60,7 +60,7 @@ function Details({ node, data, texts }: { node: GraphNode; data: GraphData; text
                 <li key={id}>
                   <blockquote className={code ? "code" : undefined}>{e.text}</blockquote>
                   <p className="soft">
-                    {e.kind === "fact" ? "Checked career profile" : `${e.title}, ${e.place}`}
+                    {e.kind === "fact" ? (e.author === "source" ? "Read in the source" : "Checked career profile") : `${e.title}, ${e.place}`}
                     {e.author === "team" && " · by teammates"}
                     {e.url && <a href={e.url} target="_blank" rel="noopener">Open source<ArrowUpRight size={13} /></a>}
                   </p>

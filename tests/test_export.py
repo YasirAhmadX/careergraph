@@ -59,6 +59,7 @@ class ExportTests(unittest.TestCase):
         plain = '[[fact]]\nsection = "Quayside"\ntext = "The error was 1.4%."\n'
         url = "https://example.com/slides#8"
         fact = stated_facts(f'{plain}entry = "deck-quayside"\nurl = "{url}"\n')[0]
+        self.assertEqual([stated_facts(plain + s)[0]["status"] for s in ("", 'status = "evidence"\n')], ["confirmed", "evidence"])
         self.assertEqual((fact["entry"], fact["links"]), ("deck-quayside", [{"label": "Source", "url": url}]))
         self.assertNotEqual(fact["id"], stated_facts(plain)[0]["id"])
 

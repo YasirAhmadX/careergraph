@@ -61,7 +61,8 @@ def export_facts(profile: str, policy: Policy, sheet: str) -> list[dict[str, Any
 
 
 def stated_facts(raw: str) -> list[dict[str, Any]]:
-    """Facts from [[fact]] tables: a section, a text, and optionally the entry they belong to and a source's url."""
+    """Facts from [[fact]] tables: a section, a text, and optionally the entry they belong to, a source's url
+    and a status: "confirmed" by the owner, or "evidence" when it was read in the source."""
     facts = []
     for number, table in enumerate(tomllib.loads(raw)["fact"], start=1):
         section, text, entry = table["section"], table["text"], table.get("entry", "")
@@ -73,7 +74,7 @@ def stated_facts(raw: str) -> list[dict[str, Any]]:
             "section": section,
             "entry": entry,
             "kind": "stated",
-            "status": "confirmed",
+            "status": table.get("status", "confirmed"),
             "text": text,
             "links": [{"label": "Source", "url": table["url"]}] if "url" in table else [],
         })

@@ -32,7 +32,7 @@ class Evidence:
     text: str
     url: str
     entry: str = ""
-    author: str = "owner"  # owner, shared, or team
+    author: str = "owner"  # owner, shared, team, or source for a fact that was read there
     place: str = ""
 
     def as_dict(self) -> dict[str, Any]:
