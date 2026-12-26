@@ -100,4 +100,9 @@ def guard(llm: LLM, name: str, known: list[str], question: str, earlier: str = "
     rewritten = tidy(str(reply.get("question") or question))
     if _ATTACK.search(rewritten):
         verdict = "injection"
-    return Ruling(verdict, rewritten or question, str(reply.get("language") or "English")[:30], usage)
+    language = str(reply.get("language") or "English")[:30]
+    # Only a follow-up or another language needs the new wording. Otherwise the visitor's own words are safer:
+    # a model may turn "the reviewer agent" into something it knows better.
+    if not earlier and language.lower() == "english":
+        rewritten = question
+    return Ruling(verdict, rewritten or question, language, usage)

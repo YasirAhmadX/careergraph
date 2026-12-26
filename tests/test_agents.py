@@ -105,6 +105,15 @@ class GuardTests(unittest.TestCase):
             with self.subTest(question):
                 self.assertIsNone(guard.screen(question))
 
+    def test_the_visitors_own_words_are_kept_unless_they_need_changing(self) -> None:
+        def asked(question: str, earlier: str, language: str) -> str:
+            reply = {"verdict": "allow", "question": "What was the job?", "language": language}
+            return guard.guard(FakeLLM(reply), "Maya", [], question, earlier).question
+
+        self.assertEqual(asked("What did the reviewer agent check?", "", "English"), "What did the reviewer agent check?")
+        self.assertEqual(asked("And what did it check?", "Tell me about TideWatch", "English"), "What was the job?")
+        self.assertEqual(asked("¿Cuál era el trabajo?", "", "Spanish"), "What was the job?")
+
     def test_an_unclear_ruling_does_not_pass(self) -> None:
         self.assertFalse(guard.guard(FakeLLM({"verdict": "sure"}), "Maya", [], "Hm").allowed)
         self.assertFalse(guard.guard(FakeLLM("nonsense"), "Maya", [], "Hm").allowed)
