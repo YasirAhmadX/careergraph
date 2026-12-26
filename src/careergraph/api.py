@@ -8,6 +8,7 @@ Each line of the reply is one JSON object: steps first, and {"answer": ...} or {
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import logging
 from collections.abc import Iterator
@@ -76,6 +77,19 @@ def create_app(settings: Settings, pipeline: Pipeline) -> FastAPI:
     @app.get("/health")
     def health() -> dict[str, bool]:
         return {"live": settings.live}
+
+    @app.get("/wake")
+    def wake(request: Request) -> dict[str, bool]:
+        """Called once a day by the host's scheduler. A free database is paused after three days without use."""
+        sent = request.headers.get("authorization", "")
+        if not settings.cron_secret or not hmac.compare_digest(sent.encode(), f"Bearer {settings.cron_secret}".encode()):
+            raise HTTPException(401, "Not allowed")
+        try:
+            store.wake()
+        except (Neo4jError, DriverError) as error:
+            log.error("could not wake the database: %s", type(error).__name__)
+            raise HTTPException(503, "The database did not answer") from None
+        return {"awake": True}
 
     @app.post("/ask")
     def ask(body: Question, request: Request) -> StreamingResponse:

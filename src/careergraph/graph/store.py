@@ -103,6 +103,9 @@ class GraphStore:
             auth=(user, password),
             connection_timeout=8,
             max_transaction_retry_time=6,
+            # A sleeping server finds its old connections cut, so one that rested is tested before it is used.
+            liveness_check_timeout=20,
+            max_connection_lifetime=600,
             notifications_min_severity=NotificationMinimumSeverity.OFF,
         )
 
@@ -332,6 +335,12 @@ class GraphStore:
             "UNWIND $rows AS row CREATE (c:ModelCall) SET c = row, c.at = datetime()",
             rows=[{"purpose": p, "model": u.model, "input": u.input_tokens, "output": u.output_tokens, "ms": u.ms} for p, u in calls],
         )
+
+    def wake(self) -> None:
+        """A small write, so a free database counts as used, and old records go."""
+        self._run("MERGE (n:Wake) SET n.at = datetime()")
+        self._run("MATCH (n:ModelCall) WHERE n.at < datetime() - duration('P60D') DETACH DELETE n")
+        self._run("MATCH (n:CachedAnswer) WHERE n.made < datetime() - duration('P60D') DETACH DELETE n")
 
 
 def entity_vectors(graph: dict[str, Any], vectors: dict[str, list[float]]) -> dict[str, list[float]]:

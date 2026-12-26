@@ -18,7 +18,7 @@ try:
     from careergraph.settings import Settings
     from tests.standins import FakeEmbedder, FakeLLM, sample_graph
 except ImportError as error:
-    raise unittest.SkipTest(f"the api extra is not installed: {error.name}") from None
+    raise unittest.SkipTest(f"a package of the service is not installed: {error.name}") from None
 
 URI = os.environ.get("TEST_NEO4J_URI", "")
 ORIGIN = "http://localhost:4321"
@@ -54,7 +54,7 @@ class StoreTests(unittest.TestCase):
         cls.vectors = dict(zip([e["id"] for e in cls.graph["evidence"]], cls.embedder.embed_texts([(e["title"], e["text"]) for e in cls.graph["evidence"]]), strict=True))
 
     def setUp(self) -> None:
-        self.store._run("MATCH (n:Visit|ModelCall) DETACH DELETE n")
+        self.store._run("MATCH (n:Visit|ModelCall|Wake) DETACH DELETE n")
         self.store.load(self.graph, self.vectors)
         self.store._run("CALL db.index.fulltext.awaitEventuallyConsistentIndexRefresh()")
 
@@ -119,6 +119,18 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(self.ask("Tides one?", visitor_limit=1).status_code, 200)
         self.assertEqual(self.ask("Tides two?", visitor_limit=1).status_code, 429)
         self.assertEqual(self.ask("Tides three?", daily_limit=2).status_code, 429)
+
+    def test_only_the_scheduler_can_wake_the_database(self) -> None:
+        def wake(secret: str, sent: str) -> int:
+            client = TestClient(create_app(Settings("", salt="s", cron_secret=secret), Pipeline(self.store, self.embedder, *[FakeLLM()] * 3)))
+            return client.get("/wake", headers={"authorization": sent}).status_code
+
+        self.store._run("CREATE (:ModelCall {purpose: 'old', at: datetime() - duration('P61D')}), (:ModelCall {purpose: 'new', at: datetime()})")
+        self.assertEqual([wake("", "Bearer "), wake("right", "Bearer wrong"), wake("right", "")], [401, 401, 401])
+        self.assertEqual(self.store._run("MATCH (n:Wake) RETURN count(n) AS n")[0]["n"], 0)
+        self.assertEqual(wake("right", "Bearer right"), 200)
+        self.assertEqual(self.store._run("MATCH (n:Wake) RETURN count(n) AS n")[0]["n"], 1)
+        self.assertEqual([r["p"] for r in self.store._run("MATCH (n:ModelCall) RETURN n.purpose AS p")], ["new"])
 
     def test_a_failure_ends_the_stream_and_is_not_cached(self) -> None:
         self.assertEqual(self.last(self.ask("Tides?", ProviderError("fake: HTTP 429"), None, None)), {"error": "busy"})

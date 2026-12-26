@@ -34,10 +34,14 @@ class Settings:
     behind_proxy: bool = False
     # Mixed into visitor hashes, so a hash cannot be turned back into an address.
     salt: str = field(default="", repr=False)
+    # Whoever knows this may call /wake, which keeps a free database from being paused.
+    cron_secret: str = field(default="", repr=False)
 
     @classmethod
     def from_environment(cls) -> Settings:
-        """The keys are spelled GEMINI_API_KEY and GROQ_API_KEY, and SALT is VISITOR_SALT. The rest use their own names."""
+        """The keys are spelled GEMINI_API_KEY and GROQ_API_KEY, and SALT is VISITOR_SALT. The rest use their own names.
+
+        Neo4j's own credentials file says NEO4J_USERNAME, so that works as well as NEO4J_USER."""
         spelled = {"gemini_key": "GEMINI_API_KEY", "groq_key": "GROQ_API_KEY", "salt": "VISITOR_SALT", "live": "LIVE_ANSWERS"}
         found: dict[str, object] = {}
         for f in fields(cls):
@@ -52,6 +56,8 @@ class Settings:
                 found[f.name] = value.lower() in ("on", "yes", "true", "1")
             else:
                 found[f.name] = value
+        if name := os.environ.get("NEO4J_USERNAME", ""):
+            found.setdefault("neo4j_user", name)
         found.setdefault("salt", os.urandom(16).hex())
         return cls(**found)  # type: ignore[arg-type]
 
