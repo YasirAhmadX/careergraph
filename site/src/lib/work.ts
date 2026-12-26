@@ -23,10 +23,11 @@ export const shownProjects = (content: Content): Project[] => content.projects.f
 
 const isSmall = (f: Fact) => f.kind === "row" && f.entry.startsWith("PRJ-") && f.text.startsWith(`${f.entry} |`);
 
-/** Smaller projects come straight from the approved table rows. */
+/** Smaller projects come straight from the approved table rows, unless they have a page of their own. */
 export function smallProjects({ content, facts }: SiteData): SmallProject[] {
   const github = content.person.links.find((l) => l.label === "GitHub")?.url;
-  return facts.filter(isSmall).map((f) => {
+  const paged = new Set(content.projects.map((p) => p.id));
+  return facts.filter((f) => isSmall(f) && !paged.has(f.entry)).map((f) => {
     const [, name = "", cell = "", date = "", about = ""] = f.text.split(" | ");
     const repo = cell.replace(/\.\s+/g, "."); // the table breaks long names after a dot
     const labels = f.links.map((l) => l.label.replace(/^.*\.\s*/, ""));

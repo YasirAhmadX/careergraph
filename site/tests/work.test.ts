@@ -27,3 +27,8 @@ test("a small build needs a link too, and a name broken after a dot still gets o
   const found = smallProjects({ content: github, facts: [row("PRJ-91", "example. github.io"), row("PRJ-92", "Shown in class")] });
   assert.deepEqual(found.map((p) => p.links[0]?.url), ["https://github.com/example/example.github.io"]);
 });
+
+test("a small build with a page of its own is not listed twice", () => {
+  const row: Fact = { id: "a", section: "", entry: idea.id, kind: "row", status: "evidence", text: `${idea.id} | Harbour Idea | harbour | 2022 | A page`, links: [{ label: "App", url: "https://example.com" }] };
+  assert.deepEqual(smallProjects({ content: withIdea, facts: [row] }), []);
+});
