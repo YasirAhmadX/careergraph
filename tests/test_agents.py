@@ -2,6 +2,7 @@
 
 import re
 import unittest
+from dataclasses import replace
 from typing import Any
 
 try:
@@ -200,9 +201,15 @@ class GraphAgentTests(unittest.TestCase):
         self.assertFalse(checks.quoted("...", text))
 
     def test_a_team_project_is_not_claimed_alone(self) -> None:
-        self.assertEqual(checks.share_credit("I built TideWatch in 2024.", "TideWatch"), "My team and I built TideWatch in 2024.")
-        self.assertEqual(checks.share_credit("My team and I built TideWatch.", "TideWatch"), "My team and I built TideWatch.")
-        self.assertEqual(checks.share_credit("I built the charts in TideWatch.", "TideWatch"), "I built the charts in TideWatch.")
+        team = {"PRJ-1": "Pair project"}
+        self.assertEqual(checks.share_credit("I built TideWatch in 2024.", [TIDES], team), "My team and I built TideWatch in 2024.")
+        self.assertEqual(checks.share_credit("My team and I built TideWatch.", [TIDES], team), "My team and I built TideWatch.")
+        self.assertEqual(checks.share_credit("I built the charts in TideWatch.", [TIDES], team), "I built the charts in TideWatch.")
+        read = replace(TIDES, id="s", author="source")
+        self.assertEqual(checks.share_credit("I draw charts. In 2024 I was on time.", [read], team), "We draw charts. In 2024 we were on time.")
+        self.assertEqual(checks.share_credit("I draw charts.", [read, TIDES], team), "I draw charts.")
+        self.assertEqual(checks.share_credit("I draw charts.", [read], {}), "I draw charts.")
+        self.assertEqual((checks.team_note([("I drew it.", [README])], team) or ("",))[0], "This was a team project.")
 
     def test_an_uncovered_topic_must_come_from_the_question(self) -> None:
         self.assertEqual(uncovered("Do you know Rust and Python?", "Rust"), "Rust")

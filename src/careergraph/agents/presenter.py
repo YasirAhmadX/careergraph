@@ -149,9 +149,7 @@ def present(llm: LLM, name: str, question: str, language: str, draft: Draft, kno
             reply.fixed.append(why)
             drafted.append(cited)
             continue
-        for proof in proofs:
-            if proof.entry in teams:
-                text = share_credit(text, proof.title)
+        text = share_credit(text, proofs, teams)
         drafted.append({"kind": "bullet" if item.get("kind") == "bullet" else "text", "text": text, "proofs": proofs})
         used |= set(cited)
     for part in drafted:

@@ -126,12 +126,27 @@ def team_note(lines: Iterable[tuple[str, list[Proof]]], teams: dict[str, str]) -
     shared = {p.entry: p for text, proofs in lines if re.search(r"\bI\b", text) for p in proofs if p.entry in teams}
     if not 1 <= len(shared) <= 3:
         return None
-    titles = [p.title for p in shared.values()]
+    # Only a fact is titled with the name of its project. Others carry the name of a video or a section.
+    titles = [p.title for p in shared.values() if p.kind == "fact"]
+    if len(titles) < len(shared):
+        return "This was a team project." if len(shared) == 1 else "These were team projects.", list(shared.values())
     listed = " and ".join(filter(None, [", ".join(titles[:-1]), titles[-1]]))
     return f"{listed} {'was a team project' if len(titles) == 1 else 'were team projects'}.", list(shared.values())
 
 
-def share_credit(text: str, project: str) -> str:
-    """A team project is never "I built it", whatever a model wrote."""
-    made = rf"(?<!and )\bI ((?:built|created|made|developed|designed) (?:an? |the )?(?:\*\*)?{re.escape(project)}\b)"
-    return re.sub(made, r"My team and I \1", text)
+def share_credit(text: str, proofs: list[Proof], teams: dict[str, str]) -> str:
+    """A team project is never "I built it", whatever a model wrote. When its evidence was only read in a source,
+    nobody said who did what, so no part of it is "I" either."""
+    shared = [p for p in proofs if p.entry in teams]
+    for project in {p.title for p in shared}:
+        made = rf"(?<!and )\bI ((?:built|created|made|developed|designed) (?:an? |the )?(?:\*\*)?{re.escape(project)}\b)"
+        text = re.sub(made, r"My team and I \1", text)
+    mine = any(p.author == "owner" and p.kind in ("fact", "code", "notebook", "repository") for p in proofs)
+    if any(p.author == "source" for p in shared) and not mine:
+
+        def we(found: re.Match[str]) -> str:
+            first = re.search(r"(?:^|[.!?] )$", found.string[: found.start()])
+            return ("We" if first else "we") + {"am": " are", "was": " were"}.get(found[1], "")
+
+        text = re.sub(r"(?<!and )\bI\b(?: (am|was)\b)?", we, text)
+    return text

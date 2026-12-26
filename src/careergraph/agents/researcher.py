@@ -267,10 +267,7 @@ class Researcher:
             if why := unsupported(text, cited, known):
                 dropped.append(f"{why}: {text[:80]}")
                 continue
-            for proof in cited:
-                if proof.entry in self.teams:
-                    text = share_credit(text, proof.title)
-            kept.append({"text": text, "proofs": cited})
+            kept.append({"text": share_credit(text, cited, self.teams), "proofs": cited})
         return kept, dropped
 
     def run(self, question: str, first: Found, overview: Proof | None = None) -> Iterator[str | Draft]:
