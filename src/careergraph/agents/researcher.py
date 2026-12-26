@@ -9,7 +9,7 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field, replace
 from typing import Any
 
-from careergraph.agents.checks import deflate, flat, names, quoted, share_credit, unsupported
+from careergraph.agents.checks import deflate, flat, names, quoted, share_credit, unsupported, wrong_winner
 from careergraph.graph.search import Found, GraphSearch
 from careergraph.graph.store import Entity, GraphStore, Proof
 from careergraph.providers import LLM, ProviderError, Usage
@@ -179,6 +179,12 @@ class Draft:
     usage: list[Usage] = field(default_factory=list)
 
 
+def awards(nodes: Iterable[Entity]) -> tuple[list[str], list[str]]:
+    """The names of the projects and of the achievements among the nodes."""
+    nodes = list(nodes)
+    return [e.name for e in nodes if e.type == "Project"], [e.name for e in nodes if e.type == "Achievement"]
+
+
 def _missing(text: str, cited: list[Proof], read: Iterable[Proof]) -> list[Proof]:
     """Evidence the agent read but forgot to cite. "I used Python in TideWatch" needs the text about TideWatch
     that mentions Python, not only the skills list."""
@@ -264,7 +270,7 @@ class Researcher:
                 dropped.append(f"quote not found: {text[:80]}")
                 continue
             cited += _missing(text, cited, notes.proofs.values())
-            if why := unsupported(text, cited, known):
+            if why := unsupported(text, cited, known) or wrong_winner(text, cited, *awards(notes.nodes.values())):
                 dropped.append(f"{why}: {text[:80]}")
                 continue
             kept.append({"text": share_credit(text, cited, self.teams), "proofs": cited})

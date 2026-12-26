@@ -11,8 +11,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from careergraph.agents.checks import clean, deflate, flat, share_credit, team_note, unsupported
-from careergraph.agents.researcher import Draft
+from careergraph.agents.checks import clean, deflate, flat, share_credit, team_note, unsupported, wrong_winner
+from careergraph.agents.researcher import Draft, awards
 from careergraph.providers import LLM, Usage
 
 SYSTEM = """\
@@ -144,7 +144,7 @@ def present(llm: LLM, name: str, question: str, language: str, draft: Draft, kno
         proofs = list({p.id: p for c in cited for p in claims[c]["proofs"]}.values())
         backing = " | ".join(claims[c]["text"] for c in cited)
         # Names are compared for English only. Other languages capitalize and inflect differently.
-        why = unsupported(text, proofs, backing) or ("uses a claim that was taken out" if len(cited) < len(named) else "")
+        why = unsupported(text, proofs, backing) or wrong_winner(text, proofs, *awards(draft.nodes)) or ("uses a claim that was taken out" if len(cited) < len(named) else "")
         if why and (english or not why.startswith("name")):
             reply.fixed.append(why)
             drafted.append(cited)

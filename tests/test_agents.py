@@ -210,6 +210,21 @@ class GraphAgentTests(unittest.TestCase):
         self.assertEqual(researcher._missing("I used Python in TideWatch.", [skills], [skills, other, project]), [project])
         self.assertEqual(researcher._missing("I used Python in GullCam.", [skills], [skills, other, project]), [])
 
+    def test_two_true_facts_do_not_make_a_project_win_a_prize(self) -> None:
+        prize = Proof("a", "fact", "Achievements", "Winner - Harbour Prize 2025, Goa.")
+        second = Proof("b", "fact", "GullCam", "2nd place at the Coast Cup 2024.", entry="PRJ-2")
+        path = Proof("path:a>b", "graph", "Link", "TideWatch - Maya - Harbour Prize")
+        given = [TIDES, prize, second, path]
+
+        def why(text: str) -> str:
+            return checks.wrong_winner(text, given, ["TideWatch", "GullCam"], ["Harbour Prize", "Coast Cup"])
+
+        self.assertIn("TideWatch", why("TideWatch won the Harbour Prize in 2025."))
+        self.assertIn("GullCam", why("GullCam won the Harbour Prize."))
+        self.assertIn("TideWatch", why("TideWatch was a finalist."))
+        for true in ("I won the Harbour Prize in 2025.", "GullCam took 2nd place at the Coast Cup.", "GullCam took second place.", "TideWatch predicts tides."):
+            self.assertEqual(why(true), "", true)
+
     def test_quotes_ignore_markup_but_not_words(self) -> None:
         text = "**Doc-Keeper** scans:\n- every folder\n- every file, 4.1 MB at most"
         self.assertTrue(checks.quoted("Doc-Keeper scans: every folder", text))

@@ -106,6 +106,29 @@ def unsupported(text: str, proofs: Iterable[Proof], known: str = "") -> str:
     return ""
 
 
+_AWARD = re.compile(
+    r"(?i)\b(?:w[io]n|wins|winn\w+|award\w*|prize\w*|(?:semi-?)?final(?:s|ists?)|runners?-up|(?:first|second|third|1st|2nd|3rd) place"
+    r"|top \d+ ?(?:%|percent|worldwide|globally|at|in|of))(?!\w)"
+)
+_ANY_EVENT = set("hackathon championship challenge competition contest international global national award prize place".split())
+
+
+def wrong_winner(text: str, proofs: Iterable[Proof], projects: Iterable[str], events: Iterable[str]) -> str:
+    """"TideWatch won the Harbour Prize" needs one approved text that names both. Two true facts can add up to a
+    false one: a prize, and a project that has nothing to do with it."""
+    if not _AWARD.search(text):
+        return ""
+    said = flat(text)
+    marks = {w for e in events for w in re.findall(r"[a-z]{4,}", flat(e)) if w not in _ANY_EVENT and re.search(rf"\b{w}\b", said)}
+    # A path or a list puts names side by side without saying that they belong together.
+    texts = [flat(f"{p.title} | {p.text}") for p in proofs if p.kind in ("fact", "graph") and not p.id.startswith(("path:", "list:"))]
+    for project in projects:
+        about = [t for t in texts if flat(project) in t]
+        if flat(project) in said and not any(marks & set(re.findall(r"[a-z]+", t)) if marks else _AWARD.search(t) for t in about):
+            return f"says that {project} won something, but no single piece of evidence does"
+    return ""
+
+
 def clean(text: str) -> str:
     """The last step before a visitor sees text. Contact details and secrets never pass."""
     if find_secrets(text):
