@@ -103,7 +103,7 @@ def unsupported(text: str, proofs: Iterable[Proof], known: str = "") -> str:
     if _only_listed(proofs) and not re.search(r"(?i)\blist", text):
         return "only the skills list is cited: cite a project or job that uses it, or say that it is on my skills list"
     if (denied := _DENIAL.search(text)) and flat(denied[0]) not in whole:
-        return "a denial: missing evidence proves nothing"
+        return "a denial: missing evidence proves nothing. Say what the evidence does show, with the project as the subject instead of I or we"
     if _NEGATIVE.search(text) and not _NEGATIVE.search(" " + whole):
         return "a denial that the evidence does not contain: say what the evidence does show"
     if extra := {n for n in names(text) if n not in whole}:
