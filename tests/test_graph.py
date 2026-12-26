@@ -113,7 +113,7 @@ class BuildTests(unittest.TestCase):
         self.assertFalse(any(e["id"] == "overview:contact" for e in graph["evidence"]))  # it rests on no fact
 
     def test_a_theme_says_what_was_done_and_not_who_did_it(self) -> None:
-        text = "TideWatch forecasts tides. Maya led a team of five. It uses FastAPI."
+        text = "TideWatch forecasts tides. Maya led a team of five. It reaches 91% accuracy and 0.85 AUC. It uses FastAPI."
         self.assertEqual(about_the_work(text, "Maya Lindqvist"), "TideWatch forecasts tides. It uses FastAPI.")
 
     def test_a_project_can_come_from_slides_alone(self) -> None:

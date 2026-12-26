@@ -287,9 +287,13 @@ def _sentence_case(title: str, names: set[str]) -> str:
 
 
 def about_the_work(summary: str, name: str) -> str:
-    """Leave out sentences about the person. One summary covers solo work, team work and ideas, so they are often wrong."""
+    """Leave out sentences about the person, and those with a result.
+
+    One summary covers solo work, team work and ideas, so the first are often wrong. A result belongs next to its source.
+    """
+    summary = re.sub("[\u2010\u2011]", "-", summary)
     person = re.compile(rf"\b(?:{re.escape(name)}|{re.escape(name.split()[0])}|he|she|they|led|leads|leader|leading)\b", re.I)
-    return " ".join(s for s in re.split(r"(?<=[.!?])\s+", summary.strip()) if not person.search(s))
+    return " ".join(s for s in re.split(r"(?<=[.!?])\s+", summary.strip()) if not person.search(s) and not re.search(r"\d\s?%|\b0\.\d", s))
 
 
 def communities(graph: Graph, llm: LLM | None, cache: Path, evidence: list[dict[str, Any]], name: str) -> list[dict[str, Any]]:
