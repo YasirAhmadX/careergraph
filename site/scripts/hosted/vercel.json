@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "trailingSlash": true,
+  "headers": [
+    { "source": "/graph.json", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/evidence.json", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/data.json", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+  ]
+}

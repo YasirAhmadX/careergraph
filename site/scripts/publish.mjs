@@ -1,27 +1,24 @@
 /**
- * Puts a finished build into a local clone of a GitHub Pages repository and commits it. It never pushes.
+ * Puts a finished build into a local Git repository that a static host such as Vercel reads, and commits it.
+ * It never pushes.
  *
- *     node scripts/publish.mjs DIST CLONE
+ *     node scripts/publish.mjs DIST REPOSITORY ["Commit message"]
  *
- * The first time, what the clone held before is kept in the branch "old-site".
+ * The build goes to public/, with vercel.json and a README next to it. It holds the whole graph as files, so the
+ * repository should be private.
  */
-import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { dirname, extname, join, resolve } from "node:path";
+import { cpSync, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ask, commit, open, stop } from "./clone.mjs";
 import { remove } from "./remove.mjs";
 
-const [dist, clone] = process.argv.slice(2).map((folder) => resolve(folder));
-const stop = (why) => {
-  console.error(why);
-  process.exit(1);
-};
-const git = (...args) => execFileSync("git", ["-C", clone, ...args], { encoding: "utf8" }).trim();
-
-if (!dist || !clone) stop("usage: node scripts/publish.mjs DIST CLONE");
+const [from, to, message] = process.argv.slice(2);
+if (!from || !to) stop('usage: node scripts/publish.mjs DIST REPOSITORY ["Commit message"]');
+const [dist, repository] = [resolve(from), resolve(to)];
 if (!existsSync(join(dist, "index.html"))) stop(`${dist} holds no build`);
-if (!existsSync(join(clone, ".git"))) stop(`${clone} is not a clone`);
-if (git("status", "--porcelain")) stop(`${clone} has changes that are not committed`);
+const git = open(repository);
+if (/\.github\.io(\.git)?\/?$/im.test(ask(git, "remote", "get-url", "origin"))) stop("this is a GitHub Pages repository, which is public. Use redirect.mjs for it");
 
 // A build for this computer must not go out. Scripts and links count, a quoted text that names such an address does not.
 const files = readdirSync(dist, { recursive: true }).map(String).filter((f) => statSync(join(dist, f)).isFile());
@@ -29,19 +26,8 @@ const HERE = { ".js": /\/\/(?:localhost|127\.0\.0\.1)\b/, ".html": /="https?:\/\
 const local = files.filter((f) => HERE[extname(f)]?.test(readFileSync(join(dist, f), "utf8")));
 if (local.length > 0) stop(`these files point at this computer: ${local.join(", ")}`);
 
-const first = !existsSync(join(clone, ".nojekyll"));
-if (first && !git("branch", "--list", "old-site")) git("branch", "old-site");
-for (const name of readdirSync(clone)) if (name !== ".git") remove(join(clone, name));
-cpSync(dist, clone, { recursive: true });
-// GitHub publishes a repository either with a workflow or straight from a branch. These two files cover both.
-mkdirSync(join(clone, ".github", "workflows"), { recursive: true });
-cpSync(join(dirname(fileURLToPath(import.meta.url)), "pages.yml"), join(clone, ".github", "workflows", "pages.yml"));
-writeFileSync(join(clone, ".nojekyll"), ""); // or GitHub leaves out the _astro folder
-git("add", "--all");
-if (!git("status", "--porcelain")) {
-  console.log("nothing changed");
-} else {
-  git("commit", "--quiet", "-m", first ? "Replace the Jekyll site with the CareerGraph portfolio\n\nThe old site stays in the branch old-site." : "Update the portfolio");
-  console.log(`committed ${files.length} files to ${git("branch", "--show-current")}. Nothing is public until you push:`);
-  console.log(`  git push origin ${git("branch", "--show-current")}${first ? " old-site" : ""}`);
-}
+const first = !existsSync(join(repository, "public"));
+remove(join(repository, "public"));
+cpSync(dist, join(repository, "public"), { recursive: true });
+cpSync(fileURLToPath(new URL("hosted", import.meta.url)), repository, { recursive: true });
+commit(git, message ?? (first ? "Add the built portfolio site\n\nVercel serves public/ as it is. The build uses private data, so it is made on the owner's computer." : "Update the built portfolio site"));
