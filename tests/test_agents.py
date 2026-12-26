@@ -225,6 +225,10 @@ class GraphAgentTests(unittest.TestCase):
         for true in ("I won the Harbour Prize in 2025.", "GullCam took 2nd place at the Coast Cup.", "GullCam took second place.", "TideWatch predicts tides."):
             self.assertEqual(why(true), "", true)
 
+    def test_special_hyphens_and_spaces_become_ordinary_ones(self) -> None:
+        self.assertEqual(checks.clean("An open\u2011source model with 93\u202f% on time."), "An open-source model with 93 % on time.")
+        self.assertEqual(checks.flat("Doc\u2011Keeper"), "doc-keeper")
+
     def test_quotes_ignore_markup_but_not_words(self) -> None:
         text = "**Doc-Keeper** scans:\n- every folder\n- every file, 4.1 MB at most"
         self.assertTrue(checks.quoted("Doc-Keeper scans: every folder", text))

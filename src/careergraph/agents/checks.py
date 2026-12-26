@@ -12,8 +12,13 @@ _NUMBER_WORDS = {w: str(n) for n, w in enumerate("three four five six seven eigh
 _GENERAL = {"i", "ai", "ml", "llm", "llms", "a", "the", "english"}
 
 
+def plain(text: str) -> str:
+    """Some models type special hyphens and spaces that look like ordinary ones."""
+    return re.sub("[\u00a0\u2007\u2009\u202f]", " ", re.sub("[\u2010\u2011]", "-", text))
+
+
 def flat(text: str) -> str:
-    text = re.sub(r"[*`]", "", text.lower()).replace("’", "'").replace("–", "-").replace("—", "-")
+    text = re.sub(r"[*`]", "", plain(text).lower()).replace("’", "'").replace("–", "-").replace("—", "-")
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -133,7 +138,7 @@ def clean(text: str) -> str:
     """The last step before a visitor sees text. Contact details and secrets never pass."""
     if find_secrets(text):
         return ""
-    text = redact_contacts(text)[0].replace("[email removed]", "the contact form").replace("[phone removed]", "the contact form")
+    text = redact_contacts(plain(text))[0].replace("[email removed]", "the contact form").replace("[phone removed]", "the contact form")
     text = re.sub(r"<[^>]*>|\]\([^)]*\)|https?://\S+", "", text)
     return re.sub(r"\s+", " ", text).strip()
 
