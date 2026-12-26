@@ -6,7 +6,7 @@ import os
 from dataclasses import dataclass, field, fields
 
 from careergraph.graph.store import GraphStore
-from careergraph.providers import Gemini
+from careergraph.providers import LLM, Fallback, Gemini, Groq
 
 
 @dataclass(frozen=True)
@@ -20,6 +20,11 @@ class Settings:
     graph_models: tuple[str, ...] = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite")
     writer_models: tuple[str, ...] = ("gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite")
     embedding_model: str = "gemini-embedding-2"
+    # The backup for when Gemini is over its limit. Not used without a key.
+    groq_key: str = field(default="", repr=False)
+    groq_guard_models: tuple[str, ...] = ("openai/gpt-oss-20b", "qwen/qwen3.8-27b", "openai/gpt-oss-120b")
+    groq_graph_models: tuple[str, ...] = ("openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b")
+    groq_writer_models: tuple[str, ...] = ("qwen/qwen3.8-27b", "openai/gpt-oss-20b", "openai/gpt-oss-120b")
     allowed_origins: tuple[str, ...] = ()
     visitor_limit: int = 30
     daily_limit: int = 300
@@ -30,8 +35,8 @@ class Settings:
 
     @classmethod
     def from_environment(cls) -> Settings:
-        """GEMINI_KEY is spelled GEMINI_API_KEY and SALT is VISITOR_SALT. The rest use their own names."""
-        spelled = {"gemini_key": "GEMINI_API_KEY", "salt": "VISITOR_SALT", "live": "LIVE_ANSWERS"}
+        """The keys are spelled GEMINI_API_KEY and GROQ_API_KEY, and SALT is VISITOR_SALT. The rest use their own names."""
+        spelled = {"gemini_key": "GEMINI_API_KEY", "groq_key": "GROQ_API_KEY", "salt": "VISITOR_SALT", "live": "LIVE_ANSWERS"}
         found: dict[str, object] = {}
         for f in fields(cls):
             value = os.environ.get(spelled.get(f.name, f.name.upper()), "")
@@ -51,14 +56,17 @@ class Settings:
     def store(self) -> GraphStore:
         return GraphStore(self.neo4j_uri, self.neo4j_user, self.neo4j_password)
 
-    def guard(self) -> Gemini:
-        return Gemini(self.gemini_key, self.guard_models, 6, "minimal")
+    def _backed_up(self, first: Gemini, models: tuple[str, ...]) -> LLM:
+        return Fallback(first, Groq(self.groq_key, models)) if self.groq_key else first
 
-    def graph_agent(self) -> Gemini:
-        return Gemini(self.gemini_key, self.graph_models)
+    def guard(self) -> LLM:
+        return self._backed_up(Gemini(self.gemini_key, self.guard_models, 6, "minimal"), self.groq_guard_models)
 
-    def writer(self) -> Gemini:
-        return Gemini(self.gemini_key, self.writer_models, 8, "minimal")
+    def graph_agent(self) -> LLM:
+        return self._backed_up(Gemini(self.gemini_key, self.graph_models), self.groq_graph_models)
+
+    def writer(self) -> LLM:
+        return self._backed_up(Gemini(self.gemini_key, self.writer_models, 8, "minimal"), self.groq_writer_models)
 
     def builder(self) -> Gemini:
         """For building the graph, where a slow reply is fine."""

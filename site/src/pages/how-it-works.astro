@@ -24,7 +24,7 @@ const steps = [
     <section class="split"><h2>How a question is answered</h2><div>
       {live ? (
         <>
-          <p>Three AI agents share the work. All of them use Google's Gemini.</p>
+          <p>Three AI agents share the work. They use Google's Gemini. When its free limit is used up, open models on Groq take over.</p>
           <ol class="steps">{steps.map(([name, text]) => <li><strong>{name}</strong> {text}</li>)}</ol>
           <p>In between, a program checks every sentence. The quote must be in the source, and so must every number and name. A sentence that fails is removed.</p>
         </>
@@ -36,7 +36,7 @@ const steps = [
       {live && <p>AI can still misread a source, so check the source before you rely on an answer.</p>}
     </div></section>
     <section class="split"><h2>Your privacy</h2><div>
-      <p>{live ? "Your questions are sent to Google's Gemini, and Google may use them to improve its products, so please don't include private details. Email addresses and phone numbers are removed first. The site keeps the answer but not your question or your address." : "Your questions are answered inside your browser and aren't sent anywhere."} A job description you paste under Match a job always stays in your browser.{content.person.formEndpoint && " The contact form sends your message through Formspree."}</p>
+      <p>{live ? "Your questions are sent to Google's Gemini, or to Groq when Gemini is over its limit. Google may use them to improve its products, so please don't include private details. Email addresses and phone numbers are removed first. The site keeps the answer but not your question or your address." : "Your questions are answered inside your browser and aren't sent anywhere."} A job description you paste under Match a job always stays in your browser.{content.person.formEndpoint && " The contact form sends your message through Formspree."}</p>
     </div></section>
     <p><a class="button" href="/chat/">Ask a question</a></p>
   </article>

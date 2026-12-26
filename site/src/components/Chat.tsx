@@ -234,7 +234,7 @@ export default function Chat({ quick, groups, person }: { quick: Quick[]; groups
       const length = a.text.reduce((sum, c) => sum + c.text.length, 60);
       quiet = window.setTimeout(() => setTalking(false), Math.min(4000, length * 14));
     };
-    // Gemini's agents answer every question. The browser only steps in when they can't be reached.
+    // The agents answer every question. The browser only steps in when they can't be reached.
     if (!live) show(local);
     else {
       void askAgents(question, earlier.current, (step) => setSteps((now) => [...now, step]), stop.signal).then((reply) => {
@@ -282,7 +282,7 @@ export default function Chat({ quick, groups, person }: { quick: Quick[]; groups
           <input id="question" value={text} onChange={(e) => setText(e.target.value)} maxLength={600} autoComplete="off" placeholder="Ask me anything…" />
           <button disabled={!text.trim()} aria-label="Ask"><ArrowUp size={20} /></button>
         </form>
-        {live && <p className="notice">Google's Gemini answers. Please don't include private details.</p>}
+        {live && <p className="notice">AI from Google or Groq answers. Please don't include private details.</p>}
       </div>
       <dialog className="more" ref={more} onClick={(e) => e.target === more.current && more.current.close()} aria-labelledby="more-title">
         <div>

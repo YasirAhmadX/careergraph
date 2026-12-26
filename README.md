@@ -37,7 +37,8 @@ text. Closely linked nodes are grouped into themes, each with a summary.
 are the start of a walk along the links (personalized PageRank), which finds related work
 that the words alone would miss. The texts behind the best nodes go to the graph agent.
 
-**The agents.** All three use Gemini.
+**The agents.** All three use Gemini. With a Groq key set, open models on Groq answer when
+Gemini is over its limit.
 
 1. *Guard* turns away prompt injection, jailbreaks, private and unrelated questions. It
    also makes a follow-up question complete.
@@ -100,7 +101,8 @@ and the drawing itself has the class `portrait`. Add `cutout` to show it without
 `npm run dev` does not work if a folder in the path has `#` in its name. Build and
 preview do.
 
-On Gemini's free tier, Google may use what it receives. List public sources only.
+On Gemini's free tier, Google may use what it receives. List public sources only. Groq is
+only asked visitors' questions, with the evidence found for them.
 
 ## Tests
 

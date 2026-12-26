@@ -120,8 +120,8 @@ RELATION_WORDS = {
 CHAT = Proof(
     "site:chat", "graph", "This chat",
     "This chat runs on CareerGraph, a knowledge graph in Neo4j built from my checked career profile, code repositories, "
-    "project videos and slides. Three agents built with Google Gemini answer each question: a guard checks it, a second one queries the graph, "
-    "and a third removes personal details and writes the reply. Code checks every sentence against its source.",
+    "project videos and slides. Three AI agents answer each question: a guard checks it, a second one queries the graph, "
+    "and a third removes personal details and writes the reply. They use Google Gemini, with open models on Groq as a backup. Code checks every sentence against its source.",
 )
 
 

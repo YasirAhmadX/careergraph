@@ -147,13 +147,16 @@ also blocks secrets and a private word list.
 
 ## 6. Models
 
-Every question goes to Gemini. Keys stay on the server and never reach the browser.
+Questions go to Gemini, and to open models on Groq when Gemini is over its limit. Keys stay on
+the server and never reach the browser.
 
-| Role | First choice | Steps in when it is busy |
-|---|---|---|
-| Guard and editor | `gemini-3.1-flash-lite` | `gemini-3.5-flash-lite` |
-| Graph agent, extraction | `gemini-3.5-flash-lite` | `gemini-3.1-flash-lite` |
-| Embeddings | `gemini-embedding-2`, 1,536 dimensions | Search by words and links |
+| Role | First choice | Steps in when it is busy | Backup on Groq |
+|---|---|---|---|
+| Guard | `gemini-3.1-flash-lite` | `gemini-3.5-flash-lite` | `gpt-oss-20b` |
+| Editor | `gemini-3.1-flash-lite` | `gemini-3.5-flash-lite` | `qwen3.8-27b` |
+| Graph agent | `gemini-3.5-flash-lite` | `gemini-3.1-flash-lite` | `gpt-oss-120b` |
+| Extraction | `gemini-3.5-flash-lite` | `gemini-3.1-flash-lite` | None |
+| Embeddings | `gemini-embedding-2`, 1,536 dimensions | Search by words and links | None |
 
 `gemini-3.6-flash` wrote the best answer in a trial but took 44 seconds, which is too
 long for a chat.
@@ -166,7 +169,10 @@ long for a chat.
   third, `gemini-2.5-flash-lite`, steps in last and has a smaller limit. A question needs
   three to five requests, so expect about 200 to 300 new questions a day. Answers to
   repeated questions are cached and cost nothing. A model over its limit is skipped until
-  its time is up, and when all are, the site answers from the browser.
+  its time is up.
+- Groq: 10 requests a minute, 100 a day and 8,000 tokens a minute for each of its three
+  models, so about 50 to 80 more questions a day and two or three a minute. When Groq is
+  over its limit too, the site answers from the browser.
 
 ### Building and evaluation
 
@@ -177,7 +183,9 @@ session, not through a paid API. The running application never depends on it.
 
 - The Gemini key is on the free tier, where Google may use content to improve its
   products. Gemini therefore gets approved public text only.
-- Visitor questions go to Gemini, without email addresses and phone numbers. The site
+- Groq gets visitors' questions and the evidence found for them. By default it does not keep
+  them.
+- Visitor questions go to Gemini or Groq, without email addresses and phone numbers. The site
   says so.
 
 Every profile item gets a level from `visibility.py`:
@@ -251,7 +259,7 @@ server. A list of questions with expected answers runs as a test for that backup
 | Site | GitHub Pages, same address as today | Free |
 | API (FastAPI) | Vercel Hobby, personal use only | Free: 1M calls, 4 CPU-hours, 300 s per call |
 | Graph | Neo4j AuraDB Free | Free: 200,000 nodes and 400,000 links. This graph has under 1,000 nodes |
-| Models | Gemini | Free limits |
+| Models | Gemini, then Groq | Free limits |
 
 AWS is not needed. AuraDB Free pauses a database after three days without use and may
 delete it 30 days later. A small scheduled request keeps it awake, and the graph can be
