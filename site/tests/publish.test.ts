@@ -1,4 +1,4 @@
-/** Putting a build into the private repository a host reads. */
+/** Putting a build into the private repository a host reads, and a redirect into a clone of a Pages repository. */
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -64,4 +64,29 @@ test("the host builds nothing and keeps every data file out of search engines", 
   const written = readdirSync(here("../src/pages")).filter((f) => f.endsWith(".json.ts")).map((f) => `/${f.slice(0, -3)}`);
   assert.deepEqual(hidden.map((h: { source: string }) => h.source).sort(), written.sort());
   assert.equal(written.length, 3);
+});
+
+test("a Pages clone becomes a redirect that also catches old links, and the old site stays in a branch", (t) => {
+  const { base, clone, git } = setUp(t);
+  writeFileSync(join(clone, "_config.yml"), "title: old");
+  git("add", ".");
+  git("commit", "-qm", "old");
+  execFileSync("git", ["init", "-q", "--bare", join(base, "origin")]);
+  git("remote", "add", "origin", join(base, "origin"));
+  git("push", "-qu", "origin", "main");
+  for (const wrong of ["http://new.example", "https://new.example/path", "new.example"]) assert.notEqual(run("redirect.mjs", wrong, clone).status, 0, wrong);
+  assert.ok(existsSync(join(clone, "_config.yml")), "a refused address changes nothing");
+
+  assert.match(run("redirect.mjs", "https://new.example", clone).stdout, /git push origin main old-site/);
+  assert.deepEqual(readdirSync(clone).sort(), [".git", ".github", ".nojekyll", "404.html", "index.html"]);
+  assert.ok(existsSync(join(clone, ".github", "workflows", "pages.yml")));
+  for (const name of ["index.html", "404.html"]) assert.match(readFileSync(join(clone, name), "utf8"), /http-equiv="refresh" content="0; url=https:\/\/new\.example\/"/);
+  assert.equal(git("show", "old-site:_config.yml"), "title: old");
+  assert.equal(git("rev-parse", "HEAD~1"), git("rev-parse", "origin/main"), "the commit starts from what is online");
+
+  // An unpushed commit would go public together with the next one, so somebody has to look at it.
+  assert.match(run("redirect.mjs", "https://newer.example", clone).stderr, /were not pushed[^]*Send visitors to new\.example/);
+  git("push", "-q", "origin", "main");
+  assert.doesNotMatch(run("redirect.mjs", "https://newer.example", clone).stdout, /old-site/);
+  assert.match(readFileSync(join(clone, "404.html"), "utf8"), /newer\.example/);
 });

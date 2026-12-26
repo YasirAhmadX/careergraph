@@ -1,4 +1,4 @@
-# Publishes the files of this repository as they are. publish.mjs in the careergraph repository puts them here.
+# Publishes the files of this repository as they are. redirect.mjs in the careergraph repository puts them here.
 name: Publish
 
 on:
