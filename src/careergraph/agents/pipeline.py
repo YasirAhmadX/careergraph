@@ -112,11 +112,12 @@ class Pipeline:
         # An overview brings its own cards, such as the main projects or the list of skills.
         cards = next((json.loads(p.cards) for p in proofs.values() if p.cards), {})
         entries = [*cards.pop("projects", []), *cards.pop("jobs", [])] or entries
+        projects = {e.entry for e in draft.nodes if e.type == "Project"}
         return {
             "kind": "live",
             "text": lines,
             "sources": {i: _source(p) for i, p in proofs.items()},
-            "projects": [e for e in entries if e.startswith("PRJ-")][:6],
+            "projects": [e for e in entries if e.startswith("PRJ-") or e in projects][:6],
             "jobs": [e for e in entries if e.startswith("EXP-")][:4],
             "next": reply.next,
             "nodes": [e.id for e in draft.nodes][:24],

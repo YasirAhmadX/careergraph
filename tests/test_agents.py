@@ -129,6 +129,14 @@ class GraphAgentTests(unittest.TestCase):
         self.assertEqual((answer["projects"], answer["nodes"]), (["PRJ-1"], ["project:tidewatch"]))
         self.assertEqual([s["agent"] for s in steps], ["guard", "graph", "graph", "writer"])
 
+    def test_every_project_gets_its_card_whatever_its_id_looks_like(self) -> None:
+        gulls = Entity("project:gullcam", "Project", "GullCam", entry="gullcam")
+        award = Entity("achievement:prize", "Achievement", "Prize", entry="ACH-1")
+        proofs = [Proof(e.id, "fact", e.name, "A text.", entry=e.entry) for e in (TIDEWATCH, gulls, award)]
+        reply = presenter.Reply([{"kind": "text", "text": "I built both.", "proofs": proofs}])
+        answer = Pipeline._answer(None, researcher.Draft(nodes=[gulls, award]), reply)  # type: ignore[arg-type]
+        self.assertEqual(answer["projects"], ["PRJ-1", "gullcam"])
+
     def test_a_tool_call_is_answered_and_shown_as_a_step(self) -> None:
         calls = [{"name": "open_node", "args": {"name": "TideWatch"}}, {"name": "list_nodes", "args": {"type": "Project"}}]
         answer, _, models, _ = run("How good is TideWatch?", ALLOW, [calls, GOOD], WRITTEN)
