@@ -1,7 +1,7 @@
 /** What the graph page needs from a view, so that one drawing of the graph can take another's place. */
 import type { GraphData, Group } from "../graph-types";
 
-/** The drawings there are. The owner chooses one in graph-page.json. */
+/** The drawings there are. The owner chooses one, in graph-page.json or in the host's settings. */
 export const VIEWS = ["cloud", "city", "sky"] as const;
 export type ViewName = (typeof VIEWS)[number];
 

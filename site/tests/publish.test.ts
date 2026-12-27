@@ -1,12 +1,13 @@
 /** Putting a build into the private repository a host reads, and a redirect into a clone of a Pages repository. */
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { remove } from "../scripts/remove.mjs";
+import { VIEWS } from "../src/lib/views/view.ts";
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const run = (script: string, ...args: string[]) => spawnSync(process.execPath, [here(`../scripts/${script}`), ...args], { encoding: "utf8" });
@@ -34,7 +35,7 @@ test("a build goes into public/ with its settings, and nothing is pushed", (t) =
 
   writeFileSync(join(dist, "_astro", "app.js"), "fetch('https://api.example/ask')");
   assert.match(run("publish.mjs", dist, clone).stdout, /git push origin main$/m);
-  assert.deepEqual(readdirSync(clone).sort(), [".git", "README.md", "public", "vercel.json"]);
+  assert.deepEqual(readdirSync(clone).sort(), [".git", "README.md", "public", "settings.mjs", "vercel.json"]);
   assert.deepEqual(readdirSync(join(clone, "public")).sort(), ["_astro", "index.html"]);
   assert.match(run("publish.mjs", dist, clone).stdout, /nothing changed/);
 
@@ -56,14 +57,35 @@ test("a build never goes into a Pages repository, because that one is public", (
   assert.deepEqual(readdirSync(clone), [".git"]);
 });
 
-test("the host builds nothing and keeps every data file out of search engines", () => {
+test("the host only applies its settings and keeps every data file out of search engines", () => {
   const settings = JSON.parse(readFileSync(here("../scripts/hosted/vercel.json"), "utf8"));
   const { framework, installCommand, buildCommand, outputDirectory } = settings;
-  assert.deepEqual({ framework, installCommand, buildCommand, outputDirectory }, { framework: null, installCommand: "", buildCommand: "", outputDirectory: "public" });
+  assert.deepEqual({ framework, installCommand, buildCommand, outputDirectory }, { framework: null, installCommand: "", buildCommand: "node settings.mjs", outputDirectory: "public" });
   const hidden = settings.headers.filter((h: { headers: object[] }) => h.headers.some((x) => JSON.stringify(x) === '{"key":"X-Robots-Tag","value":"noindex"}'));
   const written = readdirSync(here("../src/pages")).filter((f) => f.endsWith(".json.ts")).map((f) => `/${f.slice(0, -3)}`);
   assert.deepEqual(hidden.map((h: { source: string }) => h.source).sort(), written.sort());
   assert.equal(written.length, 3);
+});
+
+test("the host's settings choose how the graph is drawn", (t) => {
+  const { clone } = setUp(t);
+  const page = join(clone, "public", "graph", "index.html");
+  const html = `<div class="graph-page" data-view="cloud" data-views="${VIEWS.join(" ")}"><p>cloud</p></div>`;
+  mkdirSync(join(clone, "public", "graph"), { recursive: true });
+  copyFileSync(here("../scripts/hosted/settings.mjs"), join(clone, "settings.mjs"));
+  const deploy = (view?: string) => {
+    writeFileSync(page, html);
+    const { GRAPH_VIEW: _, ...env } = process.env;
+    return spawnSync(process.execPath, ["settings.mjs"], { cwd: clone, encoding: "utf8", env: view === undefined ? env : { ...env, GRAPH_VIEW: view } });
+  };
+  for (const [set, drawn] of [[undefined, "cloud"], ["", "cloud"], ["city", "city"], [" Sky ", "sky"]] as const) {
+    assert.equal(deploy(set).status, 0, set);
+    assert.equal(readFileSync(page, "utf8"), html.replace('data-view="cloud"', `data-view="${drawn}"`), "only the choice changes");
+  }
+  const wrong = deploy("town");
+  assert.equal(wrong.status, 1, "the host keeps the last deployment");
+  assert.match(wrong.stderr, /"town", but it must be one of: cloud, city, sky/);
+  assert.equal(readFileSync(page, "utf8"), html);
 });
 
 test("a Pages clone becomes a redirect that also catches old links, and the old site stays in a branch", (t) => {

@@ -52,7 +52,8 @@ It is built on your computer, because the build reads your private data. Vercel 
    [scripts/hosted](../site/scripts/hosted). It refuses a build that points at your own computer and a
    GitHub Pages repository, and it does not push. Look at the result, then push it.
 3. Import the repository at [vercel.com/new](https://vercel.com/new) and set the project name to `NAME`.
-   Leave the other settings alone: `vercel.json` says that nothing is installed or built.
+   Leave the other settings alone: `vercel.json` says that nothing is installed, and that
+   `settings.mjs` applies the project's settings.
 4. Look at the address Vercel shows. If the name was taken, build again with the real one.
 
 Vercel's rules for this, read on 27 December 2026:
@@ -117,6 +118,8 @@ are not affected.
 
 ## Afterwards
 
+- **Draw the graph another way:** in the site's project in Vercel, set `GRAPH_VIEW` under Settings, Environment
+  Variables, to `cloud`, `city` or `sky`, and deploy again. A wrong name stops the deployment and says so in its log.
 - **Turn live answers off:** set `LIVE_ANSWERS` to `off` in Vercel and deploy again.
 - **Go back to the old site:** in the Pages clone, `git revert` the redirect and push.
 - **Another address:** rename the project in Vercel and check under Settings, Domains, which address it has

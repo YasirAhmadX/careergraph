@@ -11,6 +11,8 @@ const VIEWS: Record<ViewName, { hint: string; load: () => Promise<ViewClass> }> 
   city: { hint: "Towers are projects and jobs, floors are their skills. Drag to move, scroll to zoom.", load: async () => (await import("../lib/views/city")).City },
   sky: { hint: "Figures are projects and jobs, stars are skills. Drag to move, scroll to zoom.", load: async () => (await import("../lib/views/sky")).Sky },
 };
+/** It stands in the page and not in the props, so that the host can change it after the build: scripts/hosted/settings.mjs. */
+const chosen = () => document.querySelector<HTMLElement>("[data-view]")!.dataset.view as ViewName;
 const KINDS = (Object.keys(GROUPS) as Group[]).filter((g) => g !== "person");
 
 type State = { pick: string } | { theme: number } | { set: string[] } | { group: Group; category: string };
@@ -86,8 +88,9 @@ function Details({ node, data, texts }: { node: GraphNode; data: GraphData; text
   );
 }
 
-export default function GraphView({ view, counts }: { view: ViewName; counts: { nodes: number; links: number; evidence: number; repositories: number } }) {
+export default function GraphView({ counts }: { counts: { nodes: number; links: number; evidence: number; repositories: number } }) {
   const box = useRef<HTMLDivElement>(null);
+  const [view] = useState(chosen);
   const [scene, setScene] = useState<View>();
   const panel = useRef<HTMLElement>(null);
   const side = useRef<HTMLDivElement>(null);

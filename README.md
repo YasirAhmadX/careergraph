@@ -102,7 +102,8 @@ its top and bottom, so keep the subject in the middle. Without one, the card sho
 An optional `graph-page.json` in the folder holds your choices for the graph page, as in the
 [sample](sample_data/site/graph-page.json). Visitors can't change them. Build again after an edit.
 
-- `view` is how the graph is drawn: `cloud`, `city` or `sky`.
+- `view` is how the graph is drawn: `cloud`, `city` or `sky`. Once the site is online, `GRAPH_VIEW` in the host's
+  settings wins over it, and changes the view without a new build.
 - `categories` puts nodes into another category of the list beside the graph, or gives them one when they have none.
 - `drawings` names the figure of a project in the star chart. The names are those in `site/src/lib/views/art.ts`.
 
