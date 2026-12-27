@@ -1,8 +1,22 @@
 import { ArrowUpRight, Home, MessageCircle, Search, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GROUPS, words, type Excerpt, type GraphData, type GraphNode, type Group } from "../lib/graph-types";
-import type { Scene } from "../lib/scene";
+import type { View, ViewClass } from "../lib/views/view";
 import { askLink } from "./icons";
+
+/** Ways to draw the same graph. Each one is only downloaded when it is opened. */
+const VIEWS = {
+  cloud: { name: "Glass cloud", hint: "Drag to turn, scroll to zoom, click a ball to open it.", load: async (): Promise<ViewClass> => (await import("../lib/views/cloud")).Cloud },
+};
+type ViewName = keyof typeof VIEWS;
+const isView = (name: string | null): name is ViewName => name !== null && name in VIEWS;
+
+/** The view in the address wins over the one used last time. */
+function chosenView(): ViewName {
+  const asked = new URLSearchParams(location.search).get("view");
+  const last = localStorage.getItem("graph-view");
+  return isView(asked) ? asked : isView(last) ? last : "cloud";
+}
 
 type State = { pick: string } | { theme: number } | { set: string[] };
 const NONE: State = { pick: "" };
@@ -77,7 +91,8 @@ function Details({ node, data, texts }: { node: GraphNode; data: GraphData; text
 
 export default function GraphView({ counts }: { counts: { nodes: number; links: number; evidence: number; repositories: number } }) {
   const box = useRef<HTMLDivElement>(null);
-  const scene = useRef<Scene>(undefined);
+  const [view, setView] = useState<ViewName>(chosenView);
+  const [scene, setScene] = useState<View>();
   const panel = useRef<HTMLElement>(null);
   const side = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<GraphData>();
@@ -92,15 +107,10 @@ export default function GraphView({ counts }: { counts: { nodes: number; links: 
     let current = true;
     void (async () => {
       try {
-        const [graph, { Scene: Drawn }] = await Promise.all([fetch("/graph.json").then((r) => r.json() as Promise<GraphData>), import("../lib/scene"), document.fonts.load('600 20px "Geist Variable"')]);
-        if (!current || !box.current) return;
-        setData(graph);
-        try {
-          scene.current = new Drawn(box.current, graph, (id) => { location.hash = id ? link("node", id) : ""; });
-        } catch {
-          setProblem("This browser can't show 3D graphics. You can still search the graph and open every node.");
-        }
-        setTexts(await fetch("/evidence.json").then((r) => r.json()));
+        const graph: GraphData = await (await fetch("/graph.json")).json();
+        if (current) setData(graph);
+        const excerpts: Record<string, Excerpt> = await (await fetch("/evidence.json")).json();
+        if (current) setTexts(excerpts);
       } catch {
         if (current) setProblem("The graph didn't load. Check your connection and reload the page.");
       }
@@ -110,9 +120,39 @@ export default function GraphView({ counts }: { counts: { nodes: number; links: 
     return () => {
       current = false;
       removeEventListener("hashchange", move);
-      scene.current?.close();
     };
   }, []);
+
+  useEffect(() => {
+    if (!data || !box.current) return;
+    const area = box.current;
+    let drawn: View | undefined;
+    let current = true;
+    void (async () => {
+      try {
+        const [Drawn] = await Promise.all([VIEWS[view].load(), document.fonts.load('600 20px "Geist Variable"')]);
+        if (!current) return;
+        drawn = new Drawn(area, data, (id) => { location.hash = id ? link("node", id) : ""; });
+        setScene(drawn);
+      } catch {
+        if (current) setProblem("This browser can't draw this view. You can still search the graph and open every node.");
+      }
+    })();
+    return () => {
+      current = false;
+      drawn?.close();
+      setScene(undefined);
+    };
+  }, [data, view]);
+
+  const change = (name: ViewName) => {
+    localStorage.setItem("graph-view", name);
+    const at = new URL(location.href);
+    at.searchParams.set("view", name);
+    history.replaceState(null, "", at);
+    setProblem("");
+    setView(name);
+  };
 
   const shownSet = useMemo(() => {
     if (!data) return undefined;
@@ -121,27 +161,27 @@ export default function GraphView({ counts }: { counts: { nodes: number; links: 
   }, [data, state]);
 
   useEffect(() => {
-    if (!data || !scene.current || !box.current) return;
+    if (!scene || !box.current) return;
     const cover = () => {
       const area = box.current!.getBoundingClientRect();
       const wide = area.width > 736;
       const open = panel.current?.getBoundingClientRect();
-      scene.current!.cover({
+      scene.cover({
         left: wide ? side.current!.offsetLeft + side.current!.offsetWidth : 0,
-        top: wide ? 0 : 60,
+        top: wide ? 0 : 116,
         right: wide && open ? open.width + 24 : 0,
-        bottom: !wide && open ? open.height : 0,
+        bottom: !wide && open ? open.height : wide && !open ? 60 : 0,
       });
     };
     cover();
     addEventListener("resize", cover);
-    if (shownSet) scene.current.light(shownSet);
-    else if ("pick" in state && state.pick) scene.current.pick(state.pick);
-    else scene.current.light(undefined);
+    if (shownSet) scene.light(shownSet);
+    else if ("pick" in state && state.pick) scene.pick(state.pick);
+    else scene.light(undefined);
     panel.current?.scrollTo(0, 0);
     return () => removeEventListener("resize", cover);
-  }, [data, state, shownSet]);
-  useEffect(() => scene.current?.show(hidden), [data, hidden]);
+  }, [scene, state, shownSet]);
+  useEffect(() => scene?.show(hidden), [scene, hidden]);
 
   const node = data && "pick" in state ? data.nodes.find((n) => n.id === state.pick) : undefined;
   const theme = data && "theme" in state ? data.themes[state.theme] : undefined;
@@ -153,8 +193,8 @@ export default function GraphView({ counts }: { counts: { nodes: number; links: 
 
   return (
     <>
-      <div className="canvas" ref={box} role="application" aria-label="3D graph. Use the search box to reach any node with the keyboard." />
-      {!data && !problem && <p className="graph-wait">Loading the graph…</p>}
+      <div className={`canvas ${view}`} ref={box} role="application" aria-label="Drawing of the graph. Use the search box to reach any node with the keyboard." />
+      {!scene && !problem && <p className="graph-wait">Loading the graph…</p>}
       {problem && <p className="graph-wait">{problem}</p>}
       <div className={`tools${tools ? " open" : ""}`} ref={side}>
         <form className="find" role="search" onSubmit={(e) => { e.preventDefault(); if (hits[0]) go(hits[0].id); }}>
@@ -165,6 +205,9 @@ export default function GraphView({ counts }: { counts: { nodes: number; links: 
         </form>
         {hits.length > 0 && <ul className="hits">{hits.map((n) => <li key={n.id}><button type="button" onClick={() => go(n.id)}><i className={`dot ${n.group}`} />{n.name}<span>{n.type}</span></button></li>)}</ul>}
         {wanted && data && hits.length === 0 && <p className="hits soft">Nothing in the graph has that name.</p>}
+        <div className="views" role="group" aria-label="Ways to see the graph">
+          {(Object.keys(VIEWS) as ViewName[]).map((name) => <button type="button" key={name} aria-pressed={view === name} onClick={() => change(name)}>{VIEWS[name].name}</button>)}
+        </div>
         <div className="rest">
           <fieldset>
             <legend>Show</legend>
@@ -192,9 +235,9 @@ export default function GraphView({ counts }: { counts: { nodes: number; links: 
           )}
         </aside>
       ) : (
-        data && !problem && <p className="hint">{counts.nodes} nodes and {counts.links} links from {counts.repositories} repositories, videos, slides and my checked profile. Drag to turn, scroll to zoom, click a node to open it.</p>
+        data && !problem && <p className="hint">{counts.nodes} nodes and {counts.links} links. {VIEWS[view].hint}</p>
       )}
-      {data && !problem && <button type="button" className="round reset" onClick={() => { location.hash = ""; setState(NONE); scene.current?.home(); }} aria-label="Show the whole graph"><Home size={18} /></button>}
+      {data && !problem && <button type="button" className="round reset" onClick={() => { location.hash = ""; setState(NONE); scene?.home(); }} aria-label="Show the whole graph"><Home size={18} /></button>}
     </>
   );
 }
