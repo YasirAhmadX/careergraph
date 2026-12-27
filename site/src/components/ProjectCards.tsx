@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Claim, Project } from "../lib/types";
 import { canOpen } from "../lib/work";
 
-/** Each area of work has its own colours and drawing. */
+/** Each area of work has its own colours and drawing, for projects without a picture. */
 const LOOKS: Record<string, [from: string, to: string, art: string]> = {
   "AI agents": ["#2563eb", "#7c3aed", "M20 70a9 9 0 1 0 18 0 9 9 0 1 0-18 0M80 30a9 9 0 1 0 18 0 9 9 0 1 0-18 0M90 100a9 9 0 1 0 18 0 9 9 0 1 0-18 0M37 65 81 35M37 75 91 96M90 39 98 91"],
   "Computer vision": ["#0f766e", "#22a06b", "M20 45V22h23M77 22h23v23M100 77v23H77M43 100H20V77M42 61a18 18 0 1 0 36 0 18 18 0 1 0-36 0"],
@@ -61,8 +61,8 @@ export default function ProjectCards({ projects }: { projects: Project[] }) {
           const result = p.results[0];
           return (
             <li key={p.id}>
-              <button type="button" className="project" style={{ "--from": from, "--to": to } as React.CSSProperties} onClick={() => setOpen(p)}>
-                <svg viewBox="0 0 120 120" aria-hidden="true"><path d={art} /></svg>
+              <button type="button" className={p.thumb ? "project pictured" : "project"} style={{ "--from": from, "--to": to } as React.CSSProperties} onClick={() => setOpen(p)}>
+                {p.thumb ? <img src={p.thumb} alt="" width={256} height={336} loading="lazy" /> : <svg viewBox="0 0 120 120" aria-hidden="true"><path d={art} /></svg>}
                 <span>{p.area}</span>
                 <strong>{p.name}</strong>
                 <span className="foot">{result ? <><b>{result.value}</b>{result.label}</> : p.summary.text}</span>

@@ -81,6 +81,7 @@
    "year": "2024",
    "area": "Data science",
    "featured": true,
+   "thumb": "/thumbs/tidewatch.svg",
    "team": "Pair project",
    "summary": {
     "text": "Predicts tides to within 4.1 cm.",

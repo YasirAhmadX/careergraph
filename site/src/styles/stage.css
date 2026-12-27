@@ -146,6 +146,11 @@ a.open:hover { text-decoration: underline; }
 .project { position: relative; width: 16rem; height: 21rem; border: 0; border-radius: 1.7rem; overflow: hidden; display: flex; flex-direction: column; gap: 0.2rem; text-align: left; color: #fff; padding: 1.35rem; background: linear-gradient(155deg, var(--from), var(--to)); transition: transform 0.2s; }
 .project:hover { transform: translateY(-4px); }
 .project svg { position: absolute; right: -1.2rem; bottom: 2.6rem; width: 13rem; fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.2; }
+.project img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.project:hover img { transform: scale(1.045); }
+/* Shade over the picture where the text lies, so white stays readable on any of them. */
+.pictured::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(rgb(9 10 24 / 0.1) 30%, transparent 42% 56%, rgb(9 10 24 / 0.3) 67%, rgb(9 10 24 / 0.56) 75%, rgb(9 10 24 / 0.68)); }
+.pictured > span, .pictured strong { z-index: 2; }
 .project > span { font-size: 0.92rem; font-weight: 520; position: relative; }
 .project strong { font: 650 1.6rem/1.12 var(--display); letter-spacing: -0.025em; text-wrap: balance; position: relative; }
 .project .foot { margin-top: auto; line-height: 1.35; }

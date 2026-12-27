@@ -20,6 +20,13 @@ for (const [page, text] of html) {
   }
   if (!text.includes("<style>")) problems.push(`${page}: has no styles`);
 }
+// Pictures on the project cards are named in the data, not in the pages.
+const data = join(dist, "data.json");
+if (existsSync(data)) {
+  for (const { name, thumb } of JSON.parse(readFileSync(data, "utf8")).content?.projects ?? []) {
+    if (thumb && !existsSync(join(dist, thumb))) problems.push(`data.json: ${name} has no picture at ${thumb}`);
+  }
+}
 if (pages.length === 0) problems.push("no pages were built");
 if (problems.length > 0) {
   console.error(problems.join("\n"));

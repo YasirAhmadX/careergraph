@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 336">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#10264d"/><stop offset=".62" stop-color="#2f6f93"/><stop offset="1" stop-color="#0c3a52"/></linearGradient>
+    <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#5cc4c9"/><stop offset="1" stop-color="#0d4259"/></linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h256v336H0z"/>
+  <circle cx="186" cy="158" r="21" fill="#f3e9c6"/>
+  <path fill="url(#sea)" opacity=".45" d="M0 196c30-30 58-30 86 0s56 30 86 0 56-30 84 0v140H0z"/>
+  <path fill="url(#sea)" opacity=".75" d="M0 222c36 24 64 24 96 0s64-24 96 0 48 20 64 6v108H0z"/>
+  <path fill="#fff" d="M62 150h5v112h-5z"/>
+  <path stroke="#fff" stroke-width="3" d="M67 160h14M67 176h9M67 192h14M67 208h9M67 224h14"/>
+  <circle cx="64.500" cy="216" r="7" fill="#ff8a5c"/>
+</svg>

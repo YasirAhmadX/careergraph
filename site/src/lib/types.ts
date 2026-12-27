@@ -50,6 +50,8 @@ export interface Project {
   area: string;
   team: string;
   featured?: boolean;
+  /** A tall picture for the card, such as "/thumbs/name.webp", kept in the data folder's public/. */
+  thumb?: string;
   summary: Claim;
   role?: Claim;
   points: Claim[];
