@@ -118,8 +118,10 @@ are not affected.
 
 ## Afterwards
 
-- **Draw the graph another way:** in the site's project in Vercel, set `GRAPH_VIEW` under Settings, Environment
-  Variables, to `cloud`, `city` or `sky`, and deploy again. A wrong name stops the deployment and says so in its log.
+- **Choose the graph's first view:** each new visitor starts on a random one. To start all of them on the same,
+  set `GRAPH_VIEW` in the site's project in Vercel, under Settings, Environment Variables, to `cloud`, `city` or
+  `sky`, and deploy again. A visitor who was there before keeps the view they had. A wrong name stops the
+  deployment and says so in its log.
 - **Turn live answers off:** set `LIVE_ANSWERS` to `off` in Vercel and deploy again.
 - **Go back to the old site:** in the Pages clone, `git revert` the redirect and push.
 - **Another address:** rename the project in Vercel and check under Settings, Domains, which address it has

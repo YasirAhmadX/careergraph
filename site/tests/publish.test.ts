@@ -67,10 +67,10 @@ test("the host only applies its settings and keeps every data file out of search
   assert.equal(written.length, 3);
 });
 
-test("the host's settings choose how the graph is drawn", (t) => {
+test("the host's settings choose how a new visitor sees the graph", (t) => {
   const { clone } = setUp(t);
   const page = join(clone, "public", "graph", "index.html");
-  const html = `<div class="graph-page" data-view="cloud" data-views="${VIEWS.join(" ")}"><p>cloud</p></div>`;
+  const html = `<div class="graph-page" data-view="random" data-views="${VIEWS.join(" ")}"><p>random</p></div>`;
   mkdirSync(join(clone, "public", "graph"), { recursive: true });
   copyFileSync(here("../scripts/hosted/settings.mjs"), join(clone, "settings.mjs"));
   const deploy = (view?: string) => {
@@ -78,9 +78,9 @@ test("the host's settings choose how the graph is drawn", (t) => {
     const { GRAPH_VIEW: _, ...env } = process.env;
     return spawnSync(process.execPath, ["settings.mjs"], { cwd: clone, encoding: "utf8", env: view === undefined ? env : { ...env, GRAPH_VIEW: view } });
   };
-  for (const [set, drawn] of [[undefined, "cloud"], ["", "cloud"], ["city", "city"], [" Sky ", "sky"]] as const) {
+  for (const [set, drawn] of [[undefined, "random"], ["", "random"], ["city", "city"], [" Sky ", "sky"]] as const) {
     assert.equal(deploy(set).status, 0, set);
-    assert.equal(readFileSync(page, "utf8"), html.replace('data-view="cloud"', `data-view="${drawn}"`), "only the choice changes");
+    assert.equal(readFileSync(page, "utf8"), html.replace('data-view="random"', `data-view="${drawn}"`), "only the choice changes");
   }
   const wrong = deploy("town");
   assert.equal(wrong.status, 1, "the host keeps the last deployment");

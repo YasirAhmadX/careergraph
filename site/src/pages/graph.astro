@@ -2,12 +2,12 @@
 import "../styles/graph.css";
 import GraphView from "../components/GraphView";
 import { firstName } from "../lib/data";
-import { counts, view } from "../lib/graph";
+import { counts } from "../lib/graph";
 import { VIEWS } from "../lib/views/view";
 import Page from "../layouts/Page.astro";
 ---
 <Page title="Graph" description={`Explore ${firstName}'s projects, skills and sources as one graph.`} bare>
-  <div class="graph-page" data-view={view} data-views={VIEWS.join(" ")}>
+  <div class="graph-page" data-view="random" data-views={VIEWS.join(" ")}>
     <h1 class="hidden-label">CareerGraph</h1>
     <GraphView client:only="react" counts={counts}>
       <p slot="fallback" class="graph-wait">Loading the graph…</p>

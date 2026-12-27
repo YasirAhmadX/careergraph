@@ -15,9 +15,9 @@ export function remember(view: ViewName) {
 function remembered() {
   try { return known(localStorage.getItem(KEY)); } catch { return undefined; }
 }
-/** The view this visitor had last. A new visitor starts with the owner's choice, and keeps it if that changes later. */
-export function firstView(owner: string | undefined): ViewName {
-  const view = remembered() ?? known(owner) ?? VIEWS[0];
+/** The view this visitor had last. A new visitor starts with the owner's choice, or else with any of them, and keeps it. */
+export function firstView(owner: string | undefined, random = Math.random): ViewName {
+  const view = remembered() ?? known(owner) ?? VIEWS[Math.floor(random() * VIEWS.length)]!;
   remember(view);
   return view;
 }

@@ -5,7 +5,6 @@ import { forceCenter, forceCollide, forceLink, forceManyBody, forceSimulation, t
 import { content } from "./data";
 import { groupOf, SHELVES, type Excerpt, type GraphData, type GraphNode } from "./graph-types";
 import type { Link } from "./types";
-import { VIEWS, type ViewName } from "./views/view";
 import { shownProjects } from "./work";
 
 interface Built {
@@ -20,16 +19,13 @@ const built: Built = JSON.parse(readFileSync(resolve(folder, "graph.json"), "utf
 
 /** The owner's choices for the graph page. The file and everything in it is optional. */
 interface Choices {
-  view?: ViewName;
   /** Nodes that belong in another category than the one worked out here, or that have none: category to node ids. */
   categories?: Record<string, string[]>;
   /** The drawing that stands for a node in the star chart, by a name from views/art.ts. */
   drawings?: Record<string, string>;
 }
 const file = resolve(folder, "graph-page.json");
-const { view: chosen = "cloud", categories = {}, drawings = {} }: Choices = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
-if (!VIEWS.includes(chosen)) throw new Error(`graph-page.json: "view" is "${chosen}", but it must be one of ${VIEWS.join(", ")}`);
-export const view = chosen;
+const { categories = {}, drawings = {} }: Choices = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
 
 const areas = new Map(built.entities.filter((e) => e.type === "Skill area").map((e) => [e.id, e.name]));
 const listed = new Map<string, string>([

@@ -10,7 +10,8 @@ nothing. `vercel.json` asks search engines to leave the three data files out.
 
 | Name | Value |
 |---|---|
-| `GRAPH_VIEW` | How the graph is drawn: `cloud`, `city` or `sky` |
+| `GRAPH_VIEW` | How the graph is drawn for new visitors: `cloud`, `city` or `sky`. Not set: a random one for each |
 
-After a change there, deploy again: Deployments, the menu of the newest one, Redeploy. A name that
-does not exist stops the deployment, and the site stays as it was.
+A visitor who was there before keeps the view they had. After changing a variable, deploy again:
+Deployments, the menu of the newest one, Redeploy. A name that does not exist stops the
+deployment, and the site stays as it was.
