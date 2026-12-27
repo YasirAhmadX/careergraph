@@ -28,7 +28,9 @@ const { avatar, drawing, available, resume } = content.person;
   </div>
 </Page>
 <script>
+  import { bend } from "../lib/glass";
   const form = document.querySelector<HTMLFormElement>("[data-ask]");
+  if (form) bend(form);
   form?.addEventListener("submit", (event) => {
     event.preventDefault();
     const question = form.querySelector("input")?.value.trim();

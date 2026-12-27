@@ -13,16 +13,22 @@ canvas[data-fluid] { position: fixed; inset: 0; width: 100%; height: 100%; z-ind
 @keyframes from-top { from { opacity: 0; transform: translateY(-3rem); } }
 @keyframes from-below { from { opacity: 0; transform: translateY(3.5rem); } }
 
-.ask { display: flex; align-items: center; width: 100%; max-width: 33rem; border: 1px solid var(--line); border-radius: 99rem; padding: 0.4rem 0.4rem 0.4rem 1.4rem; background: color-mix(in srgb, var(--raised) 60%, transparent); backdrop-filter: blur(14px); }
-.ask:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
+/* Glass: what is behind shows through, a little blurred and more colourful, with light on the rim. --bend is set by lib/glass.ts. */
+:root { --glass-tint: rgb(255 255 255 / 0.34); --glass-rim: rgb(255 255 255 / 0.95); --glass-edge: rgb(24 28 60 / 0.11); --glass-shade: rgb(30 34 66 / 0.13); }
+:root[data-theme="dark"] { --glass-tint: rgb(28 28 38 / 0.36); --glass-rim: rgb(255 255 255 / 0.42); --glass-edge: rgb(255 255 255 / 0.13); --glass-shade: rgb(0 0 0 / 0.35); }
+.ask, .tile { border: 0; background: linear-gradient(160deg, color-mix(in srgb, var(--glass-rim) 30%, transparent), transparent 45%), var(--glass-tint); backdrop-filter: var(--bend,) blur(7px) saturate(1.7); box-shadow: inset 0 1px 1px -0.5px var(--glass-rim), inset 0 -1px 1px -0.5px color-mix(in srgb, var(--glass-rim) 55%, transparent), inset 0 0 0.9rem color-mix(in srgb, var(--glass-rim) 16%, transparent), 0 0 0 1px var(--glass-edge), 0 0.5rem 1.4rem -0.3rem var(--glass-shade); }
+@media (prefers-reduced-transparency: reduce) { .ask, .tile { background: var(--raised); backdrop-filter: none; } }
+
+.ask { display: flex; align-items: center; width: 100%; max-width: 33rem; border-radius: 99rem; padding: 0.4rem 0.4rem 0.4rem 1.4rem; }
+.ask:focus-within { outline: 2px solid color-mix(in srgb, var(--accent) 75%, transparent); outline-offset: 0; }
 .ask input { flex: 1; min-width: 0; border: 0; background: none; outline: 0; font-size: 1.05rem; padding-block: 0.4rem; }
 .ask input::placeholder { color: var(--soft); opacity: 1; }
 .ask button { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
 .ask button:disabled { opacity: 0.5; cursor: default; }
 
-.tile { --icon: var(--soft); display: flex; align-items: center; justify-content: center; gap: 0.45rem; border: 1px solid var(--line); border-radius: 1.1rem; background: color-mix(in srgb, var(--raised) 55%, transparent); backdrop-filter: blur(14px); text-decoration: none; font-weight: 520; font-size: 0.95rem; transition: transform 0.15s, border-color 0.15s; }
+.tile { --icon: var(--soft); display: flex; align-items: center; justify-content: center; gap: 0.45rem; border-radius: 1.1rem; text-decoration: none; font-weight: 520; font-size: 0.95rem; transition: transform 0.15s; }
 .tile svg { color: var(--icon); }
-.tile:hover { border-color: var(--icon); }
+.tile:hover { outline: 1.5px solid var(--icon); }
 .tile:active { transform: scale(0.96); }
 .tile.me { --icon: #16908a; }
 .tile.projects { --icon: #2f9152; }
@@ -116,12 +122,14 @@ a.open:hover { text-decoration: underline; }
 .next a { border: 1px solid var(--line); border-radius: 99rem; padding: 0.4rem 1rem; text-decoration: none; background: color-mix(in srgb, var(--raised) 70%, transparent); }
 .next a:hover { border-color: var(--accent); color: var(--accent); }
 
-.dock { position: sticky; bottom: 0; display: grid; gap: 0.7rem; grid-template-columns: minmax(0, 1fr); justify-items: center; margin-inline: calc(var(--gutter) * -1); padding: 1.4rem var(--gutter) 1.1rem; background: linear-gradient(transparent, var(--paper) 1.4rem); }
-.dock nav { display: flex; gap: 0.45rem; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-.dock .tile { padding: 0.5rem 0.95rem; border-radius: 0.85rem; flex: none; }
-.source, .notice { color: var(--soft); font-size: 0.88rem; max-width: none; }
-.notice { text-align: center; margin-top: -0.2rem; }
-.dock .ask { max-width: none; background: var(--panel); }
+/* The dock has no background of its own, so the colours flow through. Text that scrolls under it goes out of focus. */
+.dock { position: sticky; bottom: 0; display: grid; gap: 0.7rem; grid-template-columns: minmax(0, 1fr); justify-items: center; margin-inline: calc(var(--gutter) * -1); padding: 2rem var(--gutter) 1rem; }
+.dock::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; backdrop-filter: blur(10px); mask: linear-gradient(transparent, #000 3.4rem), linear-gradient(90deg, transparent, #000 var(--gutter) calc(100% - var(--gutter)), transparent); mask-composite: intersect; }
+.dock nav { display: flex; gap: 0.45rem; max-width: 100%; overflow-x: auto; scrollbar-width: none; margin: -0.3rem; padding: 0.3rem; }
+.dock .tile { padding: 0.5rem 0.95rem; border-radius: 99rem; flex: none; }
+.source { color: var(--soft); font-size: 0.88rem; max-width: none; }
+.dock .ask { max-width: none; flex-wrap: wrap; border-radius: 1.75rem; padding: 0.5rem 0.5rem 0.6rem 1.4rem; }
+.notice { flex-basis: 100%; max-width: none; font-size: 0.8rem; line-height: 1.35; color: color-mix(in srgb, var(--ink) 78%, transparent); padding-right: 3.2rem; }
 
 .suggestions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 1.6rem 2rem; }
 .suggestions h3 { font-size: 1.05rem; margin-bottom: 0.5rem; }

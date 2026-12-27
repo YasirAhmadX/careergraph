@@ -2,6 +2,7 @@ import { ArrowUp, ChevronRight, Ellipsis, Share2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type SubmitEvent } from "react";
 import { askAgents, live, type Step } from "../lib/ask";
 import { Engine } from "../lib/engine.ts";
+import { bend } from "../lib/glass";
 import { sources } from "../lib/sources";
 import type { Answer, Claim, Content, Job, Quick, SiteData } from "../lib/types";
 import Avatar from "./Avatar";
@@ -203,7 +204,10 @@ export default function Chat({ quick, groups, person }: { quick: Quick[]; groups
   const [failed, setFailed] = useState(false);
   const [text, setText] = useState("");
   const more = useRef<HTMLDialogElement>(null);
+  const box = useRef<HTMLFormElement>(null);
   const engine = useMemo(() => data && new Engine(data), [data]);
+
+  useEffect(() => (box.current ? bend(box.current) : undefined), []);
 
   useEffect(() => {
     fetch("/data.json").then((r) => r.json()).then(setData).catch(() => setFailed(true));
@@ -277,12 +281,12 @@ export default function Chat({ quick, groups, person }: { quick: Quick[]; groups
           })}
           <button type="button" className="tile" onClick={() => more.current?.showModal()} aria-label="More questions"><Ellipsis size={18} /></button>
         </nav>
-        <form className="ask" onSubmit={submit}>
+        <form className="ask" ref={box} onSubmit={submit}>
           <label className="hidden-label" htmlFor="question">Your question</label>
           <input id="question" value={text} onChange={(e) => setText(e.target.value)} maxLength={600} autoComplete="off" placeholder="Ask me anything…" />
           <button disabled={!text.trim()} aria-label="Ask"><ArrowUp size={20} /></button>
+          {live && <p className="notice">AI from Google or Groq answers. Please don't include private details.</p>}
         </form>
-        {live && <p className="notice">AI from Google or Groq answers. Please don't include private details.</p>}
       </div>
       <dialog className="more" ref={more} onClick={(e) => e.target === more.current && more.current.close()} aria-labelledby="more-title">
         <div>
