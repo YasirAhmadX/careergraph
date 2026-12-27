@@ -98,6 +98,8 @@ Keep it outside this repository and set `SITE_DATA` to its folder.
 Files in the folder's `public/` are copied into the site, such as an avatar or a resume.
 A project's `thumb`, such as `"/thumbs/name.webp"`, names a tall picture for its card. White text lies over
 its top and bottom, so keep the subject in the middle. Without one, the card shows a drawing for its area.
+An optional `art.json` in the folder names a drawing for each project in the star chart, as in the
+[sample](sample_data/site/art.json). The names are those in `site/src/lib/views/art.ts`.
 An SVG avatar moves if its parts have the classes `head`, `eyes`, `lids`, `smile` and `mouth`,
 and the drawing itself has the class `portrait`. Add `cutout` to show it without a round frame.
 `npm run dev` does not work if a folder in the path has `#` in its name. Build and

@@ -1,5 +1,5 @@
 /** Reads the knowledge graph at build time and works out where each node sits in space. */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { forceCenter, forceCollide, forceLink, forceManyBody, forceSimulation, type SimNode } from "d3-force-3d";
 import { content } from "./data";
@@ -16,6 +16,10 @@ interface Built {
 
 const folder = resolve(process.cwd(), process.env.SITE_DATA ?? "../sample_data/site");
 const built: Built = JSON.parse(readFileSync(resolve(folder, "graph.json"), "utf8"));
+
+/** Which drawing stands for a project in the star chart. The names are those in views/art.ts. */
+const drawings = resolve(folder, "art.json");
+const art: Record<string, string> = existsSync(drawings) ? JSON.parse(readFileSync(drawings, "utf8")) : {};
 
 const ORDER = ["fact", "slide", "document", "readme", "repository", "video", "notebook", "code"];
 const themes = built.communities.map((c) => c.id);
@@ -68,7 +72,7 @@ function layout(): GraphData {
       const page = slugs.get(e.entry) ?? (e.type === "Job" ? `/experience/#${e.entry.toLowerCase()}` : undefined);
       return {
         id: e.id, type: e.type, group: groupOf(e.type), name: e.name, description: e.description, when: e.when, team: e.team ?? "",
-        links: e.links, ...(page ? { page } : {}), theme: themes.indexOf(e.community), degree: degree.get(e.id) ?? 0, evidence: excerpts(e.id),
+        links: e.links, ...(page ? { page } : {}), ...(art[e.id] ? { art: art[e.id] } : {}), theme: themes.indexOf(e.community), degree: degree.get(e.id) ?? 0, evidence: excerpts(e.id),
         x: round(p?.x), y: round(p?.y), z: round(p?.z),
       };
     }),

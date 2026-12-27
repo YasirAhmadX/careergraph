@@ -5,7 +5,7 @@ import { firstName } from "../lib/data";
 import { counts } from "../lib/graph";
 import Page from "../layouts/Page.astro";
 ---
-<Page title="Graph" description={`Explore ${firstName}'s projects, skills and sources as a cloud of glass.`} bare>
+<Page title="Graph" description={`Explore ${firstName}'s projects, skills and sources as a glass cloud, a city or a star chart.`} bare>
   <div class="graph-page">
     <h1 class="hidden-label">CareerGraph</h1>
     <GraphView client:only="react" counts={counts}>

@@ -1,0 +1,5 @@
+{
+  "project:tidewatch": "drop",
+  "project:quayside": "book",
+  "job:northwind-clinics-exp-1": "monitor"
+}

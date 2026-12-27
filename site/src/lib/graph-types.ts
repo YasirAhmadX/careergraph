@@ -12,6 +12,8 @@ export interface GraphNode {
   links: Link[];
   /** This site's own page about it. */
   page?: string;
+  /** The drawing that stands for it in the star chart. */
+  art?: string;
   theme: number;
   degree: number;
   /** Texts behind it, best first. */
