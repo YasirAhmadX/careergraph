@@ -126,10 +126,13 @@ a.open:hover { text-decoration: underline; }
 
 /* The dock has no background of its own, so the colours flow through. Text that scrolls under it goes out of focus. */
 .dock { position: sticky; bottom: 0; display: grid; gap: 0.7rem; grid-template-columns: minmax(0, 1fr); justify-items: center; margin-inline: calc(var(--gutter) * -1); padding: 2rem var(--gutter) 1rem; }
-.dock::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; backdrop-filter: blur(10px); mask: linear-gradient(transparent, #000 3.4rem), linear-gradient(90deg, transparent, #000 var(--gutter) calc(100% - var(--gutter)), transparent); mask-composite: intersect; }
+.dock::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; backdrop-filter: blur(10px); mask: linear-gradient(transparent, #000 3.4rem), linear-gradient(90deg, transparent, #000 var(--gutter) calc(100% - var(--gutter)), transparent); mask-composite: intersect; background: color-mix(in srgb, var(--paper) 24%, transparent); }
 .dock nav { display: flex; gap: 0.45rem; max-width: 100%; overflow-x: auto; scrollbar-width: none; margin: -0.3rem; padding: 0.3rem; }
 .dock .tile { padding: 0.5rem 0.95rem; border-radius: 99rem; flex: none; }
 .source { color: var(--soft); font-size: 0.88rem; max-width: none; }
+/* Dark cards scroll under the dock, so its glass is a little milkier than on the first screen. */
+:root:not([data-theme="dark"]) .dock { --glass-tint: rgb(255 255 255 / 0.56); }
+.dock .ask input::placeholder { color: color-mix(in srgb, var(--ink) 72%, transparent); }
 .dock .ask { max-width: none; flex-wrap: wrap; border-radius: 1.75rem; padding: 0.5rem 0.5rem 0.6rem 1.4rem; }
 .notice { flex-basis: 100%; max-width: none; font-size: 0.8rem; line-height: 1.35; color: color-mix(in srgb, var(--ink) 78%, transparent); padding-right: 3.2rem; }
 
