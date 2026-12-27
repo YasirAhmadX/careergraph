@@ -20,17 +20,11 @@
   --mono: "Geist Mono Variable", monospace;
   --gutter: clamp(1.1rem, 4vw, 3.5rem);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --paper: #0c0c10; --raised: #17171c; --panel: #17171c; --ink: #f4f4f7; --soft: #a2a2af; --line: #2b2b33;
-    --accent: #5cabff; --tint: #13273d; --on-accent: #06182c;
-  }
-}
+/* The site opens light. Dark is the visitor's own choice, made with the button in the header. */
 :root[data-theme="dark"] {
-    color-scheme: dark;
-    --paper: #0c0c10; --raised: #17171c; --panel: #17171c; --ink: #f4f4f7; --soft: #a2a2af; --line: #2b2b33;
-    --accent: #5cabff; --tint: #13273d; --on-accent: #06182c;
+  color-scheme: dark;
+  --paper: #0c0c10; --raised: #17171c; --panel: #17171c; --ink: #f4f4f7; --soft: #a2a2af; --line: #2b2b33;
+  --accent: #5cabff; --tint: #13273d; --on-accent: #06182c;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -67,6 +61,9 @@ button { cursor: pointer; }
   .site-header nav { order: 2; width: 100%; }
 }
 .theme { border: 0; background: none; padding: 0.5rem; line-height: 0; color: var(--soft); }
+.theme:hover { color: var(--ink); }
+.theme .lucide-sun, :root[data-theme="dark"] .theme .lucide-moon { display: none; }
+:root[data-theme="dark"] .theme .lucide-sun { display: block; }
 
 /* Buttons and fields */
 .button { display: inline-block; border: 1.5px solid var(--accent); background: var(--accent); color: var(--on-accent); border-radius: 99rem; padding: 0.6rem 1.25rem; font-weight: 600; text-decoration: none; }

@@ -93,7 +93,6 @@ export class Scene {
     const theme = new MutationObserver(() => this.redraw());
     theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
     signal.addEventListener("abort", () => theme.disconnect());
-    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => this.redraw(), { signal });
     this.paint();
     this.home(0);
     const loop = () => {

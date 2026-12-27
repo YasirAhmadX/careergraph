@@ -1,4 +1,5 @@
 ---
+import { Moon, Sun } from "lucide-react";
 import "../styles/global.css";
 import { content } from "../lib/data";
 
@@ -30,8 +31,7 @@ const here = Astro.url.pathname;
     <link rel="canonical" href={new URL(here, Astro.site)} />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230a6cdf'/><path d='M9 9h14v9h-7l-5 5v-5H9z' fill='white'/></svg>" />
     <script is:inline>
-      const saved = localStorage.getItem("theme");
-      if (saved) document.documentElement.dataset.theme = saved;
+      if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark";
     </script>
   </head>
   <body class:list={{ stage, bare }}>
@@ -43,8 +43,8 @@ const here = Astro.url.pathname;
         <nav aria-label="Main">
           {pages.map(([url, label]) => <a href={url} aria-current={here.startsWith(url) ? "page" : undefined}>{label}</a>)}
         </nav>
-        <button type="button" class="theme" aria-label="Switch between light and dark">
-          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"></path></svg>
+        <button type="button" class="theme" aria-label="Dark mode" aria-pressed="false" title="Dark mode">
+          <Moon size={20} /><Sun size={20} />
         </button>
       </div>
     </header>
@@ -64,11 +64,14 @@ const here = Astro.url.pathname;
     <script>
       import "../scripts/evidence";
       import "../scripts/stage";
-      document.querySelector(".theme")?.addEventListener("click", () => {
-        const root = document.documentElement;
-        const dark = root.dataset["theme"] ? root.dataset["theme"] === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-        root.dataset["theme"] = dark ? "light" : "dark";
+      const root = document.documentElement;
+      const button = document.querySelector(".theme");
+      const isDark = () => root.dataset["theme"] === "dark";
+      button?.setAttribute("aria-pressed", String(isDark()));
+      button?.addEventListener("click", () => {
+        root.dataset["theme"] = isDark() ? "light" : "dark";
         localStorage.setItem("theme", root.dataset["theme"]);
+        button.setAttribute("aria-pressed", String(isDark()));
       });
     </script>
   </body>

@@ -1,8 +1,5 @@
 /* The 3D graph: the scene fills the window, with tools on the left and the open node on the right. */
 :root { --g-person: #1b1b22; --g-project: #0a6cdf; --g-job: #dd7a1f; --g-skill: #12957f; --g-topic: #8160dd; --g-award: #d43f7f; --g-source: #8b93a7; --g-wire: #cfd3de; --g-wire-on: #6b9fe6; --g-wire-off: #eceef3; --glass: rgb(255 255 255 / 0.82); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --g-person: #ffffff; --g-project: #4d9dff; --g-job: #ff9d4a; --g-skill: #35c9ae; --g-topic: #a98cff; --g-award: #ff6ba6; --g-source: #8d95ab; --g-wire: #353b4b; --g-wire-on: #6fb0ff; --g-wire-off: #1a1c25; --glass: rgb(20 20 27 / 0.82); }
-}
 :root[data-theme="dark"] { --g-person: #ffffff; --g-project: #4d9dff; --g-job: #ff9d4a; --g-skill: #35c9ae; --g-topic: #a98cff; --g-award: #ff6ba6; --g-source: #8d95ab; --g-wire: #353b4b; --g-wire-on: #6fb0ff; --g-wire-off: #1a1c25; --glass: rgb(20 20 27 / 0.82); }
 
 body.bare { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
