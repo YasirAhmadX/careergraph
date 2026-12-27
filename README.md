@@ -4,7 +4,7 @@ A portfolio that answers questions. Visitors ask about a person's projects, skil
 experience, and AI agents answer from a knowledge graph. Every sentence has a number.
 Click it to read the text behind it and open its source: a line of code, a notebook, a
 moment in a video or a slide. The graph can also be explored as a glass cloud,
-a city or a star chart, whichever its owner picks.
+a city or a star chart, as each visitor likes.
 
 **Status:** the graph, the agents, the three graph views and the site work and are
 online. A 100-question evaluation and the resume tools are not done yet. See
@@ -100,9 +100,10 @@ Files in the folder's `public/` are copied into the site, such as an avatar or a
 A project's `thumb`, such as `"/thumbs/name.webp"`, names a tall picture for its card. White text lies over
 its top and bottom, so keep the subject in the middle. Without one, the card shows a drawing for its area.
 An optional `graph-page.json` in the folder holds your choices for the graph page, as in the
-[sample](sample_data/site/graph-page.json). Visitors can't change them. Build again after an edit.
+[sample](sample_data/site/graph-page.json). Build again after an edit.
 
-- `view` is how the graph is drawn: `cloud`, `city` or `sky`. Once the site is online, `GRAPH_VIEW` in the host's
+- `view` is how the graph is drawn for a new visitor: `cloud`, `city` or `sky`. The gear on the page changes it, and
+  the visitor's browser remembers the choice. Once the site is online, `GRAPH_VIEW` in the host's
   settings wins over it, and changes the view without a new build.
 - `categories` puts nodes into another category of the list beside the graph, or gives them one when they have none.
 - `drawings` names the figure of a project in the star chart. The names are those in `site/src/lib/views/art.ts`.

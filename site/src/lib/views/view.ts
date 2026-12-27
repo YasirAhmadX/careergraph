@@ -1,9 +1,26 @@
 /** What the graph page needs from a view, so that one drawing of the graph can take another's place. */
 import type { GraphData, Group } from "../graph-types";
 
-/** The drawings there are. The owner chooses one, in graph-page.json or in the host's settings. */
+/** The drawings there are. */
 export const VIEWS = ["cloud", "city", "sky"] as const;
 export type ViewName = (typeof VIEWS)[number];
+
+const KEY = "graph-view";
+const known = (name: string | null | undefined) => VIEWS.find((v) => v === name);
+
+/** A browser that blocks storage still draws the graph. It only forgets the choice. */
+export function remember(view: ViewName) {
+  try { localStorage.setItem(KEY, view); } catch {}
+}
+function remembered() {
+  try { return known(localStorage.getItem(KEY)); } catch { return undefined; }
+}
+/** The view this visitor had last. A new visitor starts with the owner's choice, and keeps it if that changes later. */
+export function firstView(owner: string | undefined): ViewName {
+  const view = remembered() ?? known(owner) ?? VIEWS[0];
+  remember(view);
+  return view;
+}
 
 /** Room taken on each side by the page's panels, in pixels. */
 export interface Insets { left: number; right: number; top: number; bottom: number }

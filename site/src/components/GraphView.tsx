@@ -1,18 +1,18 @@
-import { ArrowUpRight, ChevronRight, Eye, EyeOff, Home, MessageCircle, Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Eye, EyeOff, Home, MessageCircle, Search, Settings, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GROUPS, words, type Excerpt, type GraphData, type GraphNode, type Group } from "../lib/graph-types";
 import { sections } from "../lib/sections";
-import type { View, ViewClass, ViewName } from "../lib/views/view";
+import { firstView, remember, VIEWS, type View, type ViewClass, type ViewName } from "../lib/views/view";
 import { askLink } from "./icons";
 
-/** Only the drawing that the owner chose is downloaded. */
-const VIEWS: Record<ViewName, { hint: string; load: () => Promise<ViewClass> }> = {
-  cloud: { hint: "Drag to turn, scroll to zoom, click a ball to open it.", load: async () => (await import("../lib/views/cloud")).Cloud },
-  city: { hint: "Towers are projects and jobs, floors are their skills. Drag to move, scroll to zoom.", load: async () => (await import("../lib/views/city")).City },
-  sky: { hint: "Figures are projects and jobs, stars are skills. Drag to move, scroll to zoom.", load: async () => (await import("../lib/views/sky")).Sky },
+/** A drawing is only downloaded when it is shown. */
+const DRAWINGS: Record<ViewName, { name: string; hint: string; load: () => Promise<ViewClass> }> = {
+  cloud: { name: "Glass cloud", hint: "Drag to turn, scroll to zoom, click a ball to open it.", load: async () => (await import("../lib/views/cloud")).Cloud },
+  city: { name: "City", hint: "Towers are projects and jobs, floors are their skills. Drag to move, scroll to zoom.", load: async () => (await import("../lib/views/city")).City },
+  sky: { name: "Star chart", hint: "Figures are projects and jobs, stars are skills. Drag to move, scroll to zoom.", load: async () => (await import("../lib/views/sky")).Sky },
 };
-/** It stands in the page and not in the props, so that the host can change it after the build: scripts/hosted/settings.mjs. */
-const chosen = () => document.querySelector<HTMLElement>("[data-view]")!.dataset.view as ViewName;
+/** The owner's choice stands in the page and not in the props, so that the host can change it after the build: scripts/hosted/settings.mjs. */
+const start = () => firstView(document.querySelector<HTMLElement>("[data-view]")?.dataset.view);
 const KINDS = (Object.keys(GROUPS) as Group[]).filter((g) => g !== "person");
 
 type State = { pick: string } | { theme: number } | { set: string[] } | { group: Group; category: string };
@@ -90,7 +90,7 @@ function Details({ node, data, texts }: { node: GraphNode; data: GraphData; text
 
 export default function GraphView({ counts }: { counts: { nodes: number; links: number; evidence: number; repositories: number } }) {
   const box = useRef<HTMLDivElement>(null);
-  const [view] = useState(chosen);
+  const [view, setView] = useState(start);
   const [scene, setScene] = useState<View>();
   const panel = useRef<HTMLElement>(null);
   const side = useRef<HTMLDivElement>(null);
@@ -130,12 +130,12 @@ export default function GraphView({ counts }: { counts: { nodes: number; links: 
     let current = true;
     void (async () => {
       try {
-        const [Drawn] = await Promise.all([VIEWS[view].load(), document.fonts.load('600 20px "Geist Variable"')]);
+        const [Drawn] = await Promise.all([DRAWINGS[view].load(), document.fonts.load('600 20px "Geist Variable"')]);
         if (!current) return;
         drawn = new Drawn(area, data, (id) => { location.hash = id ? link("node", id) : ""; });
         setScene(drawn);
       } catch {
-        if (current) setProblem("This browser can't draw this view. You can still search the graph and open every node.");
+        if (current) setProblem("This browser can't draw this view. Try another one with the gear, or search the graph: every node still opens.");
       }
     })();
     return () => {
@@ -144,6 +144,7 @@ export default function GraphView({ counts }: { counts: { nodes: number; links: 
       setScene(undefined);
     };
   }, [data, view]);
+  const change = (name: ViewName) => { remember(name); setProblem(""); setView(name); };
 
   const shelves = useMemo(() => (data ? sections(data.nodes, KINDS) : []), [data]);
   const shownSet = useMemo(() => {
@@ -250,9 +251,18 @@ export default function GraphView({ counts }: { counts: { nodes: number; links: 
           )}
         </aside>
       ) : (
-        data && !problem && <p className="hint">{counts.nodes} nodes and {counts.links} links. {VIEWS[view].hint}</p>
+        data && !problem && <p className="hint">{counts.nodes} nodes and {counts.links} links. {DRAWINGS[view].hint}</p>
       )}
-      {data && !problem && <button type="button" className="round reset" onClick={() => { location.hash = ""; setState(NONE); scene?.home(); }} aria-label="Show the whole graph"><Home size={18} /></button>}
+      {data && (
+        <div className="corner">
+          <button type="button" className="round" popoverTarget="look" aria-label="Change how the graph is drawn" title="Change how the graph is drawn"><Settings size={18} /></button>
+          {!problem && <button type="button" className="round" onClick={() => { location.hash = ""; setState(NONE); scene?.home(); }} aria-label="Show the whole graph" title="Show the whole graph"><Home size={18} /></button>}
+          <div id="look" className="look" popover="auto" role="radiogroup" aria-labelledby="look-title">
+            <p id="look-title">Draw the graph as</p>
+            {VIEWS.map((name) => <label key={name}><input type="radio" name="look" checked={view === name} onChange={() => change(name)} />{DRAWINGS[name].name}</label>)}
+          </div>
+        </div>
+      )}
     </>
   );
 }
