@@ -1,6 +1,7 @@
-import { ArrowUpRight, Home, MessageCircle, Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Eye, EyeOff, Home, MessageCircle, Search, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GROUPS, words, type Excerpt, type GraphData, type GraphNode, type Group } from "../lib/graph-types";
+import { sections } from "../lib/sections";
 import type { View, ViewClass, ViewName } from "../lib/views/view";
 import { askLink } from "./icons";
 
@@ -10,14 +11,17 @@ const VIEWS: Record<ViewName, { hint: string; load: () => Promise<ViewClass> }> 
   city: { hint: "Towers are projects and jobs, floors are their skills. Drag to move, scroll to zoom.", load: async () => (await import("../lib/views/city")).City },
   sky: { hint: "Figures are projects and jobs, stars are skills. Drag to move, scroll to zoom.", load: async () => (await import("../lib/views/sky")).Sky },
 };
+const KINDS = (Object.keys(GROUPS) as Group[]).filter((g) => g !== "person");
 
-type State = { pick: string } | { theme: number } | { set: string[] };
+type State = { pick: string } | { theme: number } | { set: string[] } | { group: Group; category: string };
 const NONE: State = { pick: "" };
 
 /** The selection lives after the # in the address, so a view can be linked to and Back works. */
 function read(): State {
   const at = new URLSearchParams(location.hash.slice(1));
   if (at.has("theme")) return { theme: Number(at.get("theme")) };
+  const [group, ...category] = (at.get("in") ?? "").split("/");
+  if (group && group in GROUPS) return { group: group as Group, category: category.join("/") };
   if (at.has("set")) return { set: (at.get("set") ?? "").split(",").filter(Boolean) };
   return { pick: at.get("node") ?? "" };
 }
@@ -93,6 +97,7 @@ export default function GraphView({ view, counts }: { view: ViewName; counts: { 
   const [hidden, setHidden] = useState<Set<Group>>(new Set());
   const [query, setQuery] = useState("");
   const [tools, setTools] = useState(false);
+  const [open, setOpen] = useState<Set<Group | "themes">>(() => new Set(["group" in state ? state.group : "project"]));
   const [problem, setProblem] = useState("");
 
   useEffect(() => {
@@ -137,11 +142,13 @@ export default function GraphView({ view, counts }: { view: ViewName; counts: { 
     };
   }, [data, view]);
 
+  const shelves = useMemo(() => (data ? sections(data.nodes, KINDS) : []), [data]);
   const shownSet = useMemo(() => {
     if (!data) return undefined;
     if ("set" in state) return state.set;
+    if ("group" in state) return shelves.find((s) => s.group === state.group)?.categories.find((c) => c.name === state.category)?.ids;
     return "theme" in state ? data.nodes.filter((n) => n.theme === state.theme).map((n) => n.id) : undefined;
-  }, [data, state]);
+  }, [data, shelves, state]);
 
   useEffect(() => {
     if (!scene || !box.current) return;
@@ -168,11 +175,42 @@ export default function GraphView({ view, counts }: { view: ViewName; counts: { 
 
   const node = data && "pick" in state ? data.nodes.find((n) => n.id === state.pick) : undefined;
   const theme = data && "theme" in state ? data.themes[state.theme] : undefined;
-  const members = data && shownSet ? data.nodes.filter((n) => shownSet.includes(n.id)).sort((a, b) => b.degree - a.degree) : [];
+  const category = "group" in state && shownSet ? state : undefined;
+  const title = theme ? { kind: "Theme", name: theme.name } : category ? { kind: GROUPS[category.group], name: category.category } : { kind: "Used for the answer", name: "What the answer drew on" };
+  // The node that is itself the heading needs no mention in its own list.
+  const members = data && shownSet ? data.nodes.filter((n) => shownSet.includes(n.id) && !(category && n.name === category.category)).sort((a, b) => b.degree - a.degree) : [];
   const wanted = query.trim().toLowerCase();
   const hits = data && wanted ? data.nodes.filter((n) => n.name.toLowerCase().includes(wanted)).sort((a, b) => Number(b.name.toLowerCase().startsWith(wanted)) - Number(a.name.toLowerCase().startsWith(wanted)) || b.degree - a.degree).slice(0, 8) : [];
   const go = (id: string) => { setQuery(""); setTools(false); location.hash = link("node", id); };
-  const toggle = (group: Group) => setHidden((now) => { const next = new Set(now); if (!next.delete(group)) next.add(group); return next; });
+  const flip = <T,>(now: Set<T>, key: T) => { const next = new Set(now); if (!next.delete(key)) next.add(key); return next; };
+  const shelf = (key: Group | "themes", name: string, count: number, rows: { name: string; count?: number; href: string; current: boolean }[]) => {
+    const kind = key === "themes" ? undefined : key;
+    const [unfolded, gone] = [open.has(key), kind !== undefined && hidden.has(kind)];
+    const show = () => { if (kind) setHidden((now) => flip(now, kind)); };
+    return (
+      <section className={`shelf${gone ? " gone" : ""}`} key={key}>
+        <h2>
+          <button type="button" aria-expanded={unfolded} onClick={() => setOpen((now) => flip(now, key))}>
+            <ChevronRight size={15} />{kind && <i className={`dot ${kind}`} />}{name}<span>{count}</span>
+          </button>
+        </h2>
+        {kind && (
+          <button type="button" className="eye" aria-pressed={gone} aria-label={`Hide ${name.toLowerCase()} in the drawing`} title={gone ? "Show in the drawing" : "Hide in the drawing"} onClick={show}>
+            {gone ? <EyeOff size={16} /> : <Eye size={16} />}
+          </button>
+        )}
+        {unfolded && (
+          <ul>
+            {rows.map((r) => (
+              <li key={r.name}>
+                <a href={r.href} aria-current={r.current ? "true" : undefined} onClick={() => { setTools(false); if (gone) show(); }}>{r.name}{r.count !== undefined && <span>{r.count}</span>}</a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    );
+  };
 
   return (
     <>
@@ -184,22 +222,16 @@ export default function GraphView({ view, counts }: { view: ViewName; counts: { 
           <Search size={17} />
           <label className="hidden-label" htmlFor="find">Find a project, skill or source</label>
           <input id="find" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a project or skill" autoComplete="off" />
-          <button type="button" className="more-tools" onClick={() => setTools(!tools)} aria-expanded={tools} aria-label="Filters and themes"><SlidersHorizontal size={17} /></button>
+          <button type="button" className="more-tools" onClick={() => setTools(!tools)} aria-expanded={tools} aria-label="Browse by category"><SlidersHorizontal size={17} /></button>
         </form>
         {hits.length > 0 && <ul className="hits">{hits.map((n) => <li key={n.id}><button type="button" onClick={() => go(n.id)}><i className={`dot ${n.group}`} />{n.name}<span>{n.type}</span></button></li>)}</ul>}
         {wanted && data && hits.length === 0 && <p className="hits soft">Nothing in the graph has that name.</p>}
-        <div className="rest">
-          <fieldset>
-            <legend>Show</legend>
-            {(Object.keys(GROUPS) as Group[]).filter((g) => g !== "person").map((g) => (
-              <label key={g}><input type="checkbox" checked={!hidden.has(g)} onChange={() => toggle(g)} /><i className={`dot ${g}`} />{GROUPS[g]}</label>
-            ))}
-          </fieldset>
-          <nav aria-label="Themes">
-            <h2>Themes</h2>
-            {data?.themes.map((t, i) => <a key={t.name} href={link("theme", i)} aria-current={"theme" in state && state.theme === i ? "true" : undefined} onClick={() => setTools(false)}>{t.name}</a>)}
-          </nav>
-        </div>
+        <nav className="rest" aria-label="Everything in the graph">
+          {shelves.map((s) => shelf(s.group, GROUPS[s.group], s.count, s.categories.map((c) => ({
+            name: c.name, count: c.count, href: link("in", `${s.group}/${c.name}`), current: "group" in state && state.group === s.group && state.category === c.name,
+          }))))}
+          {data && data.themes.length > 0 && shelf("themes", "Themes", data.themes.length, data.themes.map((each, i) => ({ name: each.name, href: link("theme", i), current: "theme" in state && state.theme === i })))}
+        </nav>
       </div>
       {(node || theme || members.length > 0) && data ? (
         <aside className="node-panel" ref={panel} aria-live="polite">
@@ -207,8 +239,8 @@ export default function GraphView({ view, counts }: { view: ViewName; counts: { 
           {node && <Details key={node.id} node={node} data={data} texts={texts} />}
           {!node && (
             <>
-              <p className="kind">{theme ? "Theme" : "Used for the answer"}</p>
-              <h2>{theme ? theme.name : "What the answer drew on"}</h2>
+              <p className="kind">{category && <i className={`dot ${category.group}`} />}{title.kind}</p>
+              <h2>{title.name}</h2>
               {theme && <p>{theme.summary}</p>}
               <p className="chips">{members.map((n) => <a key={n.id} href={link("node", n.id)}><i className={`dot ${n.group}`} />{n.name}</a>)}</p>
             </>

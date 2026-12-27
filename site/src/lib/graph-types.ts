@@ -15,6 +15,8 @@ export interface GraphNode {
   /** The drawing that stands for it in the star chart. */
   art?: string;
   theme: number;
+  /** Where it is listed inside its group, such as "Computer vision" or "Videos". */
+  category: string;
   degree: number;
   /** Texts behind it, best first. */
   evidence: string[];
@@ -49,11 +51,11 @@ export interface Excerpt {
 export const GROUPS = {
   person: "Me",
   project: "Projects",
-  job: "Jobs and studies",
+  job: "Experience",
   skill: "Skills",
-  topic: "Topics, models and data",
-  award: "Awards and certificates",
-  source: "Code, videos and documents",
+  topic: "Topics and data",
+  award: "Awards",
+  source: "Sources",
 } as const;
 export type Group = keyof typeof GROUPS;
 
@@ -61,6 +63,12 @@ const OF: Record<string, Group> = {
   Person: "person", Project: "project", Job: "job", Education: "job", Organization: "job", Skill: "skill", "Skill area": "skill",
   Topic: "topic", Model: "topic", Dataset: "topic", Event: "award", Achievement: "award", Certification: "award",
   Repository: "source", Video: "source", Slides: "source", Document: "source", Resume: "source",
+};
+/** Categories of the kinds that need nothing finer. */
+export const SHELVES: Record<string, string> = {
+  Job: "Jobs and internships", Education: "Education", Organization: "Organizations", Topic: "Topics", Model: "Models", Dataset: "Data sets",
+  Achievement: "Achievements", Event: "Events", Certification: "Certificates",
+  Repository: "Repositories", Video: "Videos", Slides: "Slides", Document: "Documents", Resume: "Documents",
 };
 export const groupOf = (type: string): Group => OF[type] ?? "topic";
 

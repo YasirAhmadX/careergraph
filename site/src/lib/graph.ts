@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { forceCenter, forceCollide, forceLink, forceManyBody, forceSimulation, type SimNode } from "d3-force-3d";
 import { content } from "./data";
-import { groupOf, type Excerpt, type GraphData, type GraphNode } from "./graph-types";
+import { groupOf, SHELVES, type Excerpt, type GraphData, type GraphNode } from "./graph-types";
 import type { Link } from "./types";
 import { VIEWS, type ViewName } from "./views/view";
 import { shownProjects } from "./work";
@@ -21,13 +21,26 @@ const built: Built = JSON.parse(readFileSync(resolve(folder, "graph.json"), "utf
 /** The owner's choices for the graph page. The file and everything in it is optional. */
 interface Choices {
   view?: ViewName;
+  /** Nodes that belong in another category than the one worked out here, or that have none: category to node ids. */
+  categories?: Record<string, string[]>;
   /** The drawing that stands for a node in the star chart, by a name from views/art.ts. */
   drawings?: Record<string, string>;
 }
 const file = resolve(folder, "graph-page.json");
-const { view: chosen = "cloud", drawings = {} }: Choices = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+const { view: chosen = "cloud", categories = {}, drawings = {} }: Choices = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
 if (!VIEWS.includes(chosen)) throw new Error(`graph-page.json: "view" is "${chosen}", but it must be one of ${VIEWS.join(", ")}`);
 export const view = chosen;
+
+const areas = new Map(built.entities.filter((e) => e.type === "Skill area").map((e) => [e.id, e.name]));
+const listed = new Map<string, string>([
+  ...built.relations.flatMap((r): [string, string][] => (r.type === "INCLUDES" && areas.has(r.from) ? [[r.to, areas.get(r.from)!]] : [])).reverse(),
+  ...Object.entries(categories).flatMap(([name, ids]) => ids.map((id): [string, string] => [id, name])),
+]);
+/** A project is listed under its area on the Work page, a skill under its skill area, anything else under its kind. */
+function categoryOf(e: Built["entities"][number]): string {
+  const kind = groupOf(e.type) === "skill" || e.type === "Project" ? undefined : SHELVES[e.type];
+  return areas.get(e.id) ?? kind ?? listed.get(e.id) ?? content.projects.find((p) => p.id === e.entry)?.area ?? "Other";
+}
 
 const ORDER = ["fact", "slide", "document", "readme", "repository", "video", "notebook", "code"];
 const themes = built.communities.map((c) => c.id);
@@ -80,7 +93,7 @@ function layout(): GraphData {
       const page = slugs.get(e.entry) ?? (e.type === "Job" ? `/experience/#${e.entry.toLowerCase()}` : undefined);
       return {
         id: e.id, type: e.type, group: groupOf(e.type), name: e.name, description: e.description, when: e.when, team: e.team ?? "",
-        links: e.links, ...(page ? { page } : {}), ...(drawings[e.id] ? { art: drawings[e.id] } : {}), theme: themes.indexOf(e.community), degree: degree.get(e.id) ?? 0, evidence: excerpts(e.id),
+        links: e.links, ...(page ? { page } : {}), ...(drawings[e.id] ? { art: drawings[e.id] } : {}), theme: themes.indexOf(e.community), category: categoryOf(e), degree: degree.get(e.id) ?? 0, evidence: excerpts(e.id),
         x: round(p?.x), y: round(p?.y), z: round(p?.z),
       };
     }),

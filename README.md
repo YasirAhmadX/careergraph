@@ -103,6 +103,7 @@ An optional `graph-page.json` in the folder holds your choices for the graph pag
 [sample](sample_data/site/graph-page.json). Visitors can't change them. Build again after an edit.
 
 - `view` is how the graph is drawn: `cloud`, `city` or `sky`.
+- `categories` puts nodes into another category of the list beside the graph, or gives them one when they have none.
 - `drawings` names the figure of a project in the star chart. The names are those in `site/src/lib/views/art.ts`.
 
 An SVG avatar moves if its parts have the classes `head`, `eyes`, `lids`, `smile` and `mouth`,
