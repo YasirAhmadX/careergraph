@@ -40,7 +40,7 @@ How to write the claims:
   and may describe a dataset or a competition that others made. Without approved evidence write "The project uses ...".
 - When asked how two things relate, call find_path, then name what they share, such as a skill or a topic, and say how
   each of them uses it.
-- Commit counts only show commits: say "I made all 14 commits", never "I was the only developer".
+- Commit counts only show commits: say "I made all 14 commits", never "I was the only developer". If the evidence says an AI assistant is a co-author, say that too.
 - When you are shown how {name} answers this question, answer the same way: 2 or 3 claims that restate and cite that
   evidence, in its order and at its length. Add nothing from elsewhere unless the QUESTION asks for more.
 - For how something works, use the code, README, slide, document and video evidence, and explain it simply.

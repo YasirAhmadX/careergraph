@@ -50,6 +50,8 @@ def _card(source: Source, owner: str) -> Evidence:
     text = f"{d['title']}: {kind} {source.name}."
     if d["commits"] > 1:  # one upload does not say who did what
         text += f" {owner} made {d['owner_commits']} of its {d['commits']} commits."
+    if ai := d.get("ai_commits"):
+        text += f" {ai} of the commits {'names' if ai == 1 else 'name'} an AI coding assistant as co-author."
     if source.description:
         text += f" {source.description}."
     if d["skills"]:

@@ -45,6 +45,9 @@ LANGUAGES = {".py": "Python", ".ipynb": "Python", ".js": "JavaScript", ".jsx": "
              ".java": "Java", ".c": "C", ".cpp": "C++", ".ino": "C++", ".dart": "Dart", ".sql": "SQL"}
 
 
+AI = re.compile(r"\b(claude|copilot|codex|cursor|devin|gemini|aider)\b", re.I)
+
+
 def _git(folder: Path, *args: str) -> str:
     run = subprocess.run(["git", "-C", str(folder), *args], capture_output=True, check=True, timeout=120)
     return run.stdout.decode("utf-8", "replace")
@@ -141,6 +144,12 @@ def _skills(path: str, text: str) -> set[str]:
     return found
 
 
+def with_ai(folder: Path) -> int:
+    """How many commits name an AI assistant as co-author. A commit count alone would hide that."""
+    names = _git(folder, "log", "--format=%x01%(trailers:key=Co-Authored-By,valueonly)")
+    return sum(bool(AI.search(name)) for name in names.split("\x01"))
+
+
 def read_repository(
     folder: Path, full_name: str, entry: str, title: str, cleaner: Cleaner, owner: tuple[str, ...], limit: int,
     site: str = "https://github.com", skip: str = "",
@@ -198,6 +207,6 @@ def read_repository(
     unique = {e.text: e for _, e in reversed(best)}
     kept = [e for _, e in best if unique[e.text] is e][:limit]
     source = Source(source_id, "repository", full_name, base, entry, "", {
-        "commits": total, "owner_commits": mine, "commit": commit, "skills": names,
+        "commits": total, "owner_commits": mine, "ai_commits": with_ai(folder), "commit": commit, "skills": names,
     })
     return source, kept, skipped
