@@ -4,6 +4,8 @@ import type { GraphData, Group } from "../graph-types";
 /** The drawings there are. */
 export const VIEWS = ["cloud", "city", "sky"] as const;
 export type ViewName = (typeof VIEWS)[number];
+/** Those a new visitor can start on by chance. The star chart is only in the menu. */
+const STARTS: ViewName[] = ["cloud", "city"];
 
 const KEY = "graph-view";
 const known = (name: string | null | undefined) => VIEWS.find((v) => v === name);
@@ -15,9 +17,9 @@ export function remember(view: ViewName) {
 function remembered() {
   try { return known(localStorage.getItem(KEY)); } catch { return undefined; }
 }
-/** The view this visitor had last. A new visitor starts with the owner's choice, or else with any of them, and keeps it. */
+/** The view this visitor had last. A new visitor starts with the owner's choice, or else with one of STARTS, and keeps it. */
 export function firstView(owner: string | undefined, random = Math.random): ViewName {
-  const view = remembered() ?? known(owner) ?? VIEWS[Math.floor(random() * VIEWS.length)]!;
+  const view = remembered() ?? known(owner) ?? STARTS[Math.floor(random() * STARTS.length)]!;
   remember(view);
   return view;
 }

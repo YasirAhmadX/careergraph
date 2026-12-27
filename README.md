@@ -105,8 +105,8 @@ An optional `graph-page.json` in the folder holds your choices for the graph pag
 - `categories` puts nodes into another category of the list beside the graph, or gives them one when they have none.
 - `drawings` names the figure of a project in the star chart. The names are those in `site/src/lib/views/art.ts`.
 
-A new visitor gets a random view of the graph: the glass cloud, the city or the star chart. The gear on the page changes
-it, and the browser remembers it. To start everyone on the same view, set `GRAPH_VIEW` in the host's settings to
+A new visitor starts on the glass cloud or the city, by chance. The gear on the page changes that, also to the star
+chart, and the browser remembers it. To start everyone on the same view, set `GRAPH_VIEW` in the host's settings to
 `cloud`, `city` or `sky`, as in [docs/DEPLOY.md](docs/DEPLOY.md#afterwards).
 
 An SVG avatar moves if its parts have the classes `head`, `eyes`, `lids`, `smile` and `mouth`,

@@ -2,7 +2,7 @@
  * The host runs this before it serves public/. It applies the choices made in the host's own settings, so that
  * they need a new deployment there, but no new build on the owner's computer.
  *
- *     GRAPH_VIEW   how the graph is drawn for a new visitor. Without it, each one starts on a random view.
+ *     GRAPH_VIEW   how the graph is drawn for a new visitor. Without it, each one starts on cloud or city, by chance.
  *                  Someone who was there before keeps the view they had.
  */
 import { readFileSync, writeFileSync } from "node:fs";

@@ -15,11 +15,11 @@ test("a new visitor starts with the owner's choice and keeps it when that change
   assert.equal(firstView("sky"), "city");
 });
 
-test("without an owner's choice a new visitor gets any view, each as often, and keeps it", () => {
-  const seen = [0, 0.2, 0.34, 0.6, 0.67, 0.999].map((number) => { kept.clear(); return firstView("random", () => number); });
-  assert.deepEqual(seen, ["cloud", "cloud", "city", "city", "sky", "sky"]);
-  assert.equal(firstView("random", () => 0), "sky");
-  assert.equal(firstView("city"), "sky", "also when the owner chooses one later");
+test("without an owner's choice a new visitor gets the cloud or the city, each as often, and keeps it", () => {
+  const seen = [0, 0.3, 0.49, 0.5, 0.7, 0.999].map((number) => { kept.clear(); return firstView("random", () => number); });
+  assert.deepEqual(seen, ["cloud", "cloud", "cloud", "city", "city", "city"]);
+  assert.equal(firstView("random", () => 0), "city");
+  assert.equal(firstView("sky"), "city", "also when the owner chooses one later");
 });
 
 test("the visitor's own choice wins over the owner's", () => {
