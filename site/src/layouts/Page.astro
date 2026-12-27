@@ -31,7 +31,12 @@ const here = Astro.url.pathname;
     <link rel="canonical" href={new URL(here, Astro.site)} />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230a6cdf'/><path d='M9 9h14v9h-7l-5 5v-5H9z' fill='white'/></svg>" />
     <script is:inline>
-      if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark";
+      // The visitor's own choice, or else the theme of their system or browser. Set before the page shows, so nothing flashes.
+      {
+        let chosen;
+        try { chosen = localStorage.getItem("theme"); } catch {}
+        document.documentElement.dataset.theme = chosen ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      }
     </script>
   </head>
   <body class:list={{ stage, bare }}>
@@ -66,13 +71,21 @@ const here = Astro.url.pathname;
       import "../scripts/stage";
       const root = document.documentElement;
       const button = document.querySelector(".theme");
-      const isDark = () => root.dataset["theme"] === "dark";
-      button?.setAttribute("aria-pressed", String(isDark()));
+      const system = matchMedia("(prefers-color-scheme: dark)");
+      const show = (theme: string) => {
+        root.dataset["theme"] = theme;
+        button?.setAttribute("aria-pressed", String(theme === "dark"));
+      };
+      const systemTheme = () => (system.matches ? "dark" : "light");
+      show(root.dataset["theme"] ?? systemTheme());
       button?.addEventListener("click", () => {
-        root.dataset["theme"] = isDark() ? "light" : "dark";
-        localStorage.setItem("theme", root.dataset["theme"]);
-        button.setAttribute("aria-pressed", String(isDark()));
+        const theme = root.dataset["theme"] === "dark" ? "light" : "dark";
+        show(theme);
+        // Back on the system's theme there is nothing to remember: the site follows the system again.
+        if (theme === systemTheme()) localStorage.removeItem("theme");
+        else localStorage.setItem("theme", theme);
       });
+      system.addEventListener("change", () => { if (!localStorage.getItem("theme")) show(systemTheme()); });
     </script>
   </body>
 </html>

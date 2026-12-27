@@ -20,7 +20,7 @@
   --mono: "Geist Mono Variable", monospace;
   --gutter: clamp(1.1rem, 4vw, 3.5rem);
 }
-/* The site opens light. Dark is the visitor's own choice, made with the button in the header. */
+/* The theme is the one of the visitor's system, until they choose with the button in the header. Page.astro sets it. */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --paper: #0c0c10; --raised: #17171c; --panel: #17171c; --ink: #f4f4f7; --soft: #a2a2af; --line: #2b2b33;
