@@ -4,9 +4,10 @@ import { GROUPS, words, type Excerpt, type GraphData, type GraphNode, type Group
 import type { View, ViewClass } from "../lib/views/view";
 import { askLink } from "./icons";
 
-/** Ways to draw the same graph. Each one is only downloaded when it is opened. */
+/** Two ways to draw the same graph. Each one is only downloaded when it is opened. */
 const VIEWS = {
   cloud: { name: "Glass cloud", hint: "Drag to turn, scroll to zoom, click a ball to open it.", load: async (): Promise<ViewClass> => (await import("../lib/views/cloud")).Cloud },
+  city: { name: "City", hint: "Towers are projects and jobs, floors are their skills. Drag to move, scroll to zoom.", load: async (): Promise<ViewClass> => (await import("../lib/views/city")).City },
 };
 type ViewName = keyof typeof VIEWS;
 const isView = (name: string | null): name is ViewName => name !== null && name in VIEWS;
