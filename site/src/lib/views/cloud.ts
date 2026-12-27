@@ -25,7 +25,7 @@ interface Item {
   widths: Map<string, number>;
   name: { alpha: number; dx: number; dy: number; side: Side };
 }
-interface Speck { at: THREE.Vector3; size: number; shown: number; depth: number }
+interface Speck { home: THREE.Vector3; at: THREE.Vector3; phase: number; size: number; shown: number; depth: number }
 interface Wire { a: Item; b: Item; alpha: number; flow: number }
 type Side = "under" | "over" | "left" | "right";
 type Box = [left: number, top: number, right: number, bottom: number];
@@ -33,7 +33,7 @@ type Box = [left: number, top: number, right: number, bottom: number];
 const LOOK: Record<Group, number> = { project: 0, job: 0, person: 0, skill: 1, topic: 2, award: 3, source: 4 };
 const RANK: Record<Group, number> = { person: 900, project: 500, job: 330, award: 160, skill: 60, topic: 50, source: 20 };
 const ORDER: Group[] = ["project", "job", "award", "person", "topic", "source", "skill"];
-const SPECKS = 60;
+const SPECKS = 96;
 const BEND = 18; // steps in the curve of a link
 const FACE = '"Geist Variable", sans-serif';
 const TAN = Math.tan((34 * Math.PI) / 360);
@@ -145,7 +145,7 @@ export class Cloud implements View {
     let seed = 77;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     return Array.from({ length: SPECKS }, () => ({
-      at: new THREE.Vector3(random() - 0.5, random() - 0.5, random() - 0.5).normalize().multiplyScalar(260 + random() * 420),
+      home: new THREE.Vector3(random() - 0.5, random() - 0.5, random() - 0.5).normalize().multiplyScalar(180 + random() * 480), at: new THREE.Vector3(), phase: random() * 60,
       size: 1.6 + random() * 7, shown: 0.06 + random() * 0.15, depth: 0,
     }));
   }
@@ -527,6 +527,11 @@ export class Cloud implements View {
       spot.applyMatrix4(this.camera.projectionMatrix);
       i.x = ((spot.x + 1) / 2) * w;
       i.y = ((1 - spot.y) / 2) * h;
+    }
+    const time = this.uniforms.uTime.value;
+    for (const { home, at, phase } of this.specks) {
+      const t = time * 0.16 + phase;
+      at.set(home.x + Math.sin(t) * 16, home.y + Math.sin(t * 0.73 + 2) * 20, home.z + Math.cos(t * 0.9) * 16);
     }
     for (const s of this.specks) s.depth = -spot.copy(s.at).applyMatrix4(this.camera.matrixWorldInverse).z;
     const grey = this.colours.get("source")!;

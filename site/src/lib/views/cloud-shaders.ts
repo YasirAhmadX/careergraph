@@ -100,7 +100,12 @@ vec4 facets(vec3 rd, vec3 col, bool gem) {
 void main() {
   vec3 rd = normalize(vP), col = vCol.rgb; float b = dot(vC, rd), d = length(vC - b * rd) / vR;
   float blur = vFog * vFog * .16, px = fwidth(d), show = vCol.a * (1. - vFog * .55); vec4 o = vec4(0.);
-  if (vK.x > 8.) { float s = 1. - smoothstep(.2, 1., d); float a = s * vCol.a; gl_FragColor = vec4(mix(vec3(1.), screen(col), uDark) * a, a * (1. - uDark)); return; }
+  if (vK.x > 8.) {
+    // Dust glows by night. By day it is a bright mote with a thin edge of shade, or it would vanish against the light.
+    float glow = (1. - smoothstep(.2, 1., d)) * vCol.a, by = min(1., vCol.a * 4.6);
+    float white = max(1. - smoothstep(.34, .56, d), (1. - smoothstep(.2, 1., d)) * .5) * by, shade = smoothstep(.36, .6, d) * (1. - smoothstep(.6, 1., d)) * .14 * by * (1. - white);
+    gl_FragColor = mix(vec4(vec3(white) + vec3(.36, .45, .70) * shade, white + shade), vec4(screen(col) * glow, 0.), uDark); return;
+  }
   if (vK.x > 2.5) { vec3 ax_ = dFdx(vP), ay_ = dFdy(vP); vec4 sum = vec4(0.);
     for (int i = 0; i < 4; i++) { vec2 j = i == 0 ? vec2(-.375, .125) : i == 1 ? vec2(.125, .375) : i == 2 ? vec2(.375, -.125) : vec2(-.125, -.375); vec4 one = facets(normalize(vP + ax_ * j.x + ay_ * j.y), col, vK.x < 3.5); sum += vec4(one.rgb * one.a, one.a); }
     o = vec4(sum.rgb / max(sum.a, 1e-3), sum.a / 4.); }
