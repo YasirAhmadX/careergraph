@@ -1,24 +1,15 @@
 import { ArrowUpRight, Home, MessageCircle, Search, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GROUPS, words, type Excerpt, type GraphData, type GraphNode, type Group } from "../lib/graph-types";
-import type { View, ViewClass } from "../lib/views/view";
+import type { View, ViewClass, ViewName } from "../lib/views/view";
 import { askLink } from "./icons";
 
-/** Three ways to draw the same graph. Each one is only downloaded when it is opened. */
-const VIEWS = {
-  cloud: { name: "Glass cloud", hint: "Drag to turn, scroll to zoom, click a ball to open it.", load: async (): Promise<ViewClass> => (await import("../lib/views/cloud")).Cloud },
-  city: { name: "City", hint: "Towers are projects and jobs, floors are their skills. Drag to move, scroll to zoom.", load: async (): Promise<ViewClass> => (await import("../lib/views/city")).City },
-  sky: { name: "Star chart", hint: "Figures are projects and jobs, stars are skills. Drag to move, scroll to zoom.", load: async (): Promise<ViewClass> => (await import("../lib/views/sky")).Sky },
+/** Only the drawing that the owner chose is downloaded. */
+const VIEWS: Record<ViewName, { hint: string; load: () => Promise<ViewClass> }> = {
+  cloud: { hint: "Drag to turn, scroll to zoom, click a ball to open it.", load: async () => (await import("../lib/views/cloud")).Cloud },
+  city: { hint: "Towers are projects and jobs, floors are their skills. Drag to move, scroll to zoom.", load: async () => (await import("../lib/views/city")).City },
+  sky: { hint: "Figures are projects and jobs, stars are skills. Drag to move, scroll to zoom.", load: async () => (await import("../lib/views/sky")).Sky },
 };
-type ViewName = keyof typeof VIEWS;
-const isView = (name: string | null): name is ViewName => name !== null && name in VIEWS;
-
-/** The view in the address wins over the one used last time. */
-function chosenView(): ViewName {
-  const asked = new URLSearchParams(location.search).get("view");
-  const last = localStorage.getItem("graph-view");
-  return isView(asked) ? asked : isView(last) ? last : "cloud";
-}
 
 type State = { pick: string } | { theme: number } | { set: string[] };
 const NONE: State = { pick: "" };
@@ -91,9 +82,8 @@ function Details({ node, data, texts }: { node: GraphNode; data: GraphData; text
   );
 }
 
-export default function GraphView({ counts }: { counts: { nodes: number; links: number; evidence: number; repositories: number } }) {
+export default function GraphView({ view, counts }: { view: ViewName; counts: { nodes: number; links: number; evidence: number; repositories: number } }) {
   const box = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState<ViewName>(chosenView);
   const [scene, setScene] = useState<View>();
   const panel = useRef<HTMLElement>(null);
   const side = useRef<HTMLDivElement>(null);
@@ -147,15 +137,6 @@ export default function GraphView({ counts }: { counts: { nodes: number; links: 
     };
   }, [data, view]);
 
-  const change = (name: ViewName) => {
-    localStorage.setItem("graph-view", name);
-    const at = new URL(location.href);
-    at.searchParams.set("view", name);
-    history.replaceState(null, "", at);
-    setProblem("");
-    setView(name);
-  };
-
   const shownSet = useMemo(() => {
     if (!data) return undefined;
     if ("set" in state) return state.set;
@@ -170,7 +151,7 @@ export default function GraphView({ counts }: { counts: { nodes: number; links: 
       const open = panel.current?.getBoundingClientRect();
       scene.cover({
         left: wide ? side.current!.offsetLeft + side.current!.offsetWidth : 0,
-        top: wide ? 0 : 116,
+        top: wide ? 0 : 60,
         right: wide && open ? open.width + 24 : 0,
         bottom: !wide && open ? open.height : wide && !open ? 60 : 0,
       });
@@ -207,9 +188,6 @@ export default function GraphView({ counts }: { counts: { nodes: number; links: 
         </form>
         {hits.length > 0 && <ul className="hits">{hits.map((n) => <li key={n.id}><button type="button" onClick={() => go(n.id)}><i className={`dot ${n.group}`} />{n.name}<span>{n.type}</span></button></li>)}</ul>}
         {wanted && data && hits.length === 0 && <p className="hits soft">Nothing in the graph has that name.</p>}
-        <div className="views" role="group" aria-label="Ways to see the graph">
-          {(Object.keys(VIEWS) as ViewName[]).map((name) => <button type="button" key={name} aria-pressed={view === name} onClick={() => change(name)}>{VIEWS[name].name}</button>)}
-        </div>
         <div className="rest">
           <fieldset>
             <legend>Show</legend>

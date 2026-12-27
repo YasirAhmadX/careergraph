@@ -2,13 +2,13 @@
 import "../styles/graph.css";
 import GraphView from "../components/GraphView";
 import { firstName } from "../lib/data";
-import { counts } from "../lib/graph";
+import { counts, view } from "../lib/graph";
 import Page from "../layouts/Page.astro";
 ---
-<Page title="Graph" description={`Explore ${firstName}'s projects, skills and sources as a glass cloud, a city or a star chart.`} bare>
+<Page title="Graph" description={`Explore ${firstName}'s projects, skills and sources as one graph.`} bare>
   <div class="graph-page">
     <h1 class="hidden-label">CareerGraph</h1>
-    <GraphView client:only="react" counts={counts}>
+    <GraphView client:only="react" view={view} counts={counts}>
       <p slot="fallback" class="graph-wait">Loading the graph…</p>
     </GraphView>
     <noscript><p class="graph-wait">The graph needs JavaScript. <a href="/work/">See my work as a list</a>.</p></noscript>

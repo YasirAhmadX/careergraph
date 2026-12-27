@@ -5,6 +5,7 @@ import { forceCenter, forceCollide, forceLink, forceManyBody, forceSimulation, t
 import { content } from "./data";
 import { groupOf, type Excerpt, type GraphData, type GraphNode } from "./graph-types";
 import type { Link } from "./types";
+import { VIEWS, type ViewName } from "./views/view";
 import { shownProjects } from "./work";
 
 interface Built {
@@ -17,9 +18,16 @@ interface Built {
 const folder = resolve(process.cwd(), process.env.SITE_DATA ?? "../sample_data/site");
 const built: Built = JSON.parse(readFileSync(resolve(folder, "graph.json"), "utf8"));
 
-/** Which drawing stands for a project in the star chart. The names are those in views/art.ts. */
-const drawings = resolve(folder, "art.json");
-const art: Record<string, string> = existsSync(drawings) ? JSON.parse(readFileSync(drawings, "utf8")) : {};
+/** The owner's choices for the graph page. The file and everything in it is optional. */
+interface Choices {
+  view?: ViewName;
+  /** The drawing that stands for a node in the star chart, by a name from views/art.ts. */
+  drawings?: Record<string, string>;
+}
+const file = resolve(folder, "graph-page.json");
+const { view: chosen = "cloud", drawings = {} }: Choices = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+if (!VIEWS.includes(chosen)) throw new Error(`graph-page.json: "view" is "${chosen}", but it must be one of ${VIEWS.join(", ")}`);
+export const view = chosen;
 
 const ORDER = ["fact", "slide", "document", "readme", "repository", "video", "notebook", "code"];
 const themes = built.communities.map((c) => c.id);
@@ -72,7 +80,7 @@ function layout(): GraphData {
       const page = slugs.get(e.entry) ?? (e.type === "Job" ? `/experience/#${e.entry.toLowerCase()}` : undefined);
       return {
         id: e.id, type: e.type, group: groupOf(e.type), name: e.name, description: e.description, when: e.when, team: e.team ?? "",
-        links: e.links, ...(page ? { page } : {}), ...(art[e.id] ? { art: art[e.id] } : {}), theme: themes.indexOf(e.community), degree: degree.get(e.id) ?? 0, evidence: excerpts(e.id),
+        links: e.links, ...(page ? { page } : {}), ...(drawings[e.id] ? { art: drawings[e.id] } : {}), theme: themes.indexOf(e.community), degree: degree.get(e.id) ?? 0, evidence: excerpts(e.id),
         x: round(p?.x), y: round(p?.y), z: round(p?.z),
       };
     }),

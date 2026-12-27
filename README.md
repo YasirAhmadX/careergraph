@@ -4,7 +4,7 @@ A portfolio that answers questions. Visitors ask about a person's projects, skil
 experience, and AI agents answer from a knowledge graph. Every sentence has a number.
 Click it to read the text behind it and open its source: a line of code, a notebook, a
 moment in a video or a slide. The graph can also be explored as a glass cloud,
-a city or a star chart.
+a city or a star chart, whichever its owner picks.
 
 **Status:** the graph, the agents, the three graph views and the site work and are
 online. A 100-question evaluation and the resume tools are not done yet. See
@@ -99,8 +99,12 @@ Keep it outside this repository and set `SITE_DATA` to its folder.
 Files in the folder's `public/` are copied into the site, such as an avatar or a resume.
 A project's `thumb`, such as `"/thumbs/name.webp"`, names a tall picture for its card. White text lies over
 its top and bottom, so keep the subject in the middle. Without one, the card shows a drawing for its area.
-An optional `art.json` in the folder names a drawing for each project in the star chart, as in the
-[sample](sample_data/site/art.json). The names are those in `site/src/lib/views/art.ts`.
+An optional `graph-page.json` in the folder holds your choices for the graph page, as in the
+[sample](sample_data/site/graph-page.json). Visitors can't change them. Build again after an edit.
+
+- `view` is how the graph is drawn: `cloud`, `city` or `sky`.
+- `drawings` names the figure of a project in the star chart. The names are those in `site/src/lib/views/art.ts`.
+
 An SVG avatar moves if its parts have the classes `head`, `eyes`, `lids`, `smile` and `mouth`,
 and the drawing itself has the class `portrait`. Add `cutout` to show it without a round frame.
 `npm run dev` does not work if a folder in the path has `#` in its name. Build and

@@ -235,7 +235,7 @@ fast static pages, and React is used only where the page is interactive.
 
 | Page | Content |
 |---|---|
-| Graph | The whole knowledge graph as a glass cloud, a city or a star chart. Search, filter by kind, open a theme or a node, and follow it to its sources |
+| Graph | The whole knowledge graph as a glass cloud, a city or a star chart, as set in `graph-page.json`. Search, filter by kind, open a theme or a node, and follow it to its sources |
 | Home | One screen: greeting, robot, question box, five quick buttons, colours that follow the pointer |
 | Chat | One question at a time, answered with text and cards: profile, projects, skills, jobs, contact. The question stays in the address after `#`, so Back works and it is never sent |
 | Work | Every project: role, team, results, and the evidence behind each claim |

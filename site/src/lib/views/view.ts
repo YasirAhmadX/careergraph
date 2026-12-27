@@ -1,5 +1,9 @@
-/** What the graph page needs from a view, so that visitors can switch between several drawings of the same graph. */
+/** What the graph page needs from a view, so that one drawing of the graph can take another's place. */
 import type { GraphData, Group } from "../graph-types";
+
+/** The drawings there are. The owner chooses one in graph-page.json. */
+export const VIEWS = ["cloud", "city", "sky"] as const;
+export type ViewName = (typeof VIEWS)[number];
 
 /** Room taken on each side by the page's panels, in pixels. */
 export interface Insets { left: number; right: number; top: number; bottom: number }
