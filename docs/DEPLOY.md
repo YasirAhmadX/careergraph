@@ -4,7 +4,7 @@ Three free services share the work. Nothing here needs a card.
 
 | Part | Where | What it holds |
 |---|---|---|
-| Site | Vercel Hobby, from a private repository | The built pages, the 3D graph and the prepared answers |
+| Site | Vercel Hobby, from a private repository | The built pages, the graph and the prepared answers |
 | Question service | Vercel Hobby, from this repository | The code, and the keys in its settings |
 | Graph | Neo4j AuraDB Free | Entities, evidence and vectors |
 

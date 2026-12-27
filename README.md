@@ -3,10 +3,11 @@
 A portfolio that answers questions. Visitors ask about a person's projects, skills and
 experience, and AI agents answer from a knowledge graph. Every sentence has a number.
 Click it to read the text behind it and open its source: a line of code, a notebook, a
-moment in a video or a slide. The graph can also be explored in 3D.
+moment in a video or a slide. The graph can also be explored as a glass cloud,
+a city or a star chart.
 
-**Status:** the graph, the agents, the 3D view and the site work. A 100-question
-evaluation, the resume tools and hosting are not done yet. See
+**Status:** the graph, the agents, the three graph views and the site work and are
+online. A 100-question evaluation and the resume tools are not done yet. See
 [docs/PLAN.md](docs/PLAN.md).
 
 The repository holds sample data for a fictional person. Real career data stays on the
