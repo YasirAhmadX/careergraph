@@ -15,6 +15,9 @@ owner's machine and is never committed.
 
 ## How it works
 
+The [design document](https://yasirahmadx.vercel.app/design/) explains all of it with
+diagrams and follows one real question from start to finish. This is the short version.
+
 ```mermaid
 flowchart LR
     S[Checked profile, GitHub repositories,<br>YouTube videos, slides, resume] --> G[Secrets and contact<br>details removed]
